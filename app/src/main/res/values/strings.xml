@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">서호 영단어</string>
+    <string name="splash_loading">단어장을 열고 있어요...</string>
+    <string name="error_title">인터넷 연결을 확인해 주세요</string>
+    <string name="error_message">페이지를 불러오지 못했어요.\n와이파이 또는 데이터 연결을 확인한 뒤 다시 시도해 주세요.</string>
+    <string name="error_retry">다시 시도</string>
+</resources>
