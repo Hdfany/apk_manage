@@ -1,6 +1,8 @@
 package com.seoho.vocab;
 
 import android.annotation.SuppressLint;
+import android.content.res.Configuration;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -8,6 +10,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.view.View;
+import android.view.Window;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -39,6 +42,9 @@ public class MainActivity extends AppCompatActivity {
     private static final String START_URL =
             "https://script.google.com/macros/s/AKfycbwaOLjWbR_wSKYfp_604ALvpOOK-zbhXVquYacAMM1wpFr8Mo8AKyL_TId6eJWtdqu6/exec";
 
+    private static final int DEFAULT_DARK_BG = Color.parseColor("#09090B");
+    private static final int DEFAULT_LIGHT_BG = Color.parseColor("#F4F7FB");
+
     // Google Apps Script 상단 안내 바의 닫기(×) 버튼만 안전하게 클릭 (style/display 변경 일절 없음)
     private static final String CLICK_GAS_CLOSE_JS =
             "(function(){"
@@ -61,6 +67,7 @@ public class MainActivity extends AppCompatActivity {
             + "}catch(e){return 'error';}"
             + "})();";
 
+    private FrameLayout rootContainer;
     private WebView webView;
     private ProgressBar progressBar;
     private LinearLayout errorOverlay;
@@ -87,7 +94,7 @@ public class MainActivity extends AppCompatActivity {
             WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
             setContentView(R.layout.activity_main);
 
-            FrameLayout rootContainer = findViewById(R.id.rootContainer);
+            rootContainer = findViewById(R.id.rootContainer);
             webView = findViewById(R.id.webView);
             progressBar = findViewById(R.id.progressBar);
             errorOverlay = findViewById(R.id.errorOverlay);
@@ -95,12 +102,10 @@ public class MainActivity extends AppCompatActivity {
             splashBookView = findViewById(R.id.splashBookView);
             Button retryButton = findViewById(R.id.retryButton);
 
-            WindowInsetsControllerCompat controller =
-                    WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-            if (controller != null) {
-                controller.setAppearanceLightStatusBars(true);
-                controller.setAppearanceLightNavigationBars(true);
-            }
+            // 초기 기기 다크/라이트 모드 상태에 맞춰 상태바·내비바·루트 배경 즉시 동기화
+            boolean initialDark = (getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            applySystemBarTheme(initialDark, null);
 
             ViewCompat.setOnApplyWindowInsetsListener(rootContainer, (view, windowInsets) -> {
                 Insets insets = windowInsets.getInsets(
@@ -170,6 +175,49 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 안드로이드 상단 상태바·하단 내비바 및 루트 배경색을 웹앱 테마와 실시간 동기화.
+     */
+    @SuppressWarnings("deprecation")
+    private void applySystemBarTheme(boolean isDark, String bgHex) {
+        final int targetColor = resolveThemeColor(isDark, bgHex);
+        runOnUiThread(() -> {
+            try {
+                Window window = getWindow();
+                if (window != null) {
+                    window.setStatusBarColor(targetColor);
+                    window.setNavigationBarColor(targetColor);
+                    WindowInsetsControllerCompat controller =
+                            WindowCompat.getInsetsController(window, window.getDecorView());
+                    if (controller != null) {
+                        controller.setAppearanceLightStatusBars(!isDark);
+                        controller.setAppearanceLightNavigationBars(!isDark);
+                    }
+                }
+                if (rootContainer != null) {
+                    rootContainer.setBackgroundColor(targetColor);
+                }
+                if (webView != null) {
+                    webView.setBackgroundColor(targetColor);
+                }
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
+    private int resolveThemeColor(boolean isDark, String bgHex) {
+        if (bgHex != null) {
+            String trimmed = bgHex.trim();
+            if (trimmed.matches("^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")) {
+                try {
+                    return Color.parseColor(trimmed);
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+        }
+        return isDark ? DEFAULT_DARK_BG : DEFAULT_LIGHT_BG;
+    }
+
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @SuppressWarnings("deprecation")
     private void configureWebView() {
@@ -204,9 +252,10 @@ public class MainActivity extends AppCompatActivity {
         cookieManager.setAcceptCookie(true);
         cookieManager.setAcceptThirdPartyCookies(webView, true);
 
-        // 안전한 네이티브 TTS 브리지 등록
+        // 안전한 네이티브 TTS 및 테마 동기화 브리지 등록
         try {
             webView.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
+            webView.addJavascriptInterface(new ThemeBridge(), "AndroidTheme");
         } catch (Exception ignored) {
         }
 
@@ -339,6 +388,13 @@ public class MainActivity extends AppCompatActivity {
         stopSplashAnimation();
         if (splashOverlay != null) {
             splashOverlay.setVisibility(View.GONE);
+        }
+    }
+
+    public class ThemeBridge {
+        @JavascriptInterface
+        public void setDarkMode(boolean isDark, String bgHex) {
+            applySystemBarTheme(isDark, bgHex);
         }
     }
 
