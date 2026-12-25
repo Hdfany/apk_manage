@@ -9080,5 +9080,18 @@ window.addEventListener('load',function(){var el=document.getElementById('feedba
   },83);
 })();
 </script>
+<script>
+(function(){
+  var badge=document.getElementById('todayGoalStatusBox');
+  var overlay=document.getElementById('perfectAlertOverlay');
+  if(!badge||!overlay)return;
+  var taps=0,timer=null;
+  badge.addEventListener('click',function(){
+    taps+=1;clearTimeout(timer);
+    timer=setTimeout(function(){taps=0;},2000);
+    if(taps>=5){taps=0;overlay.classList.remove('hidden');}
+  });
+})();
+</script>
 </body>
 </html>
