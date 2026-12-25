@@ -65,11 +65,13 @@ public class MainActivity extends AppCompatActivity {
     private ProgressBar progressBar;
     private LinearLayout errorOverlay;
     private LinearLayout splashOverlay;
+    private SplashBookView splashBookView;
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private boolean splashDismissed = false;
+    private boolean fadeScheduledAfterClick = false;
     private boolean bannerClickScheduled = false;
 
     private boolean mainFrameError = false;
@@ -90,6 +92,7 @@ public class MainActivity extends AppCompatActivity {
             progressBar = findViewById(R.id.progressBar);
             errorOverlay = findViewById(R.id.errorOverlay);
             splashOverlay = findViewById(R.id.splashOverlay);
+            splashBookView = findViewById(R.id.splashBookView);
             Button retryButton = findViewById(R.id.retryButton);
 
             WindowInsetsControllerCompat controller =
@@ -236,18 +239,19 @@ public class MainActivity extends AppCompatActivity {
 
                 if (!splashDismissed && !bannerClickScheduled) {
                     bannerClickScheduled = true;
-                    // 어떤 예외/지연이 있어도 onPageFinished 이후 최대 2500ms 내 스플래시 강제 해제
-                    mainHandler.postDelayed(MainActivity.this::fadeOutSplash, 2500L);
+                    // 하드 안전장치: 어떤 예외/지연이 있어도 onPageFinished 이후 최대 3500ms 내 스플래시 해제
+                    mainHandler.postDelayed(MainActivity.this::fadeOutSplash, 3500L);
 
                     if (url != null && url.contains("script.google.com")) {
-                        // 0ms, 250ms, 600ms에 안전한 × 버튼 클릭 시도
+                        // 0ms, 250ms, 600ms, 1000ms에 안전한 × 버튼 클릭 시도
                         tryClickGasBannerClose(view, 0L);
                         tryClickGasBannerClose(view, 250L);
                         tryClickGasBannerClose(view, 600L);
-                        // 클릭이 안 되더라도 최대 900ms 후 스플래시 페이드아웃
-                        mainHandler.postDelayed(MainActivity.this::fadeOutSplash, 900L);
+                        tryClickGasBannerClose(view, 1000L);
+                        // clicked 미감지 시 최대 1600ms까지 대기 후 페이드아웃
+                        mainHandler.postDelayed(MainActivity.this::fadeOutSplash, 1600L);
                     } else {
-                        mainHandler.postDelayed(MainActivity.this::fadeOutSplash, 300L);
+                        mainHandler.postDelayed(MainActivity.this::fadeOutSplash, 400L);
                     }
                 }
             }
@@ -281,13 +285,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void tryClickGasBannerClose(WebView view, long delayMs) {
         mainHandler.postDelayed(() -> {
-            if (splashDismissed || isFinishing() || isDestroyed() || view == null) {
+            if (splashDismissed || fadeScheduledAfterClick || isFinishing() || isDestroyed() || view == null) {
                 return;
             }
             try {
                 view.evaluateJavascript(CLICK_GAS_CLOSE_JS, value -> {
-                    if (value != null && value.contains("clicked")) {
-                        fadeOutSplash();
+                    if (value != null && value.contains("clicked") && !fadeScheduledAfterClick) {
+                        fadeScheduledAfterClick = true;
+                        // 배너가 완전히 접히는 시간을 위해 400ms 여유 대기 후 페이드아웃
+                        mainHandler.postDelayed(MainActivity.this::fadeOutSplash, 400L);
                     }
                 });
             } catch (Exception ignored) {
@@ -296,12 +302,19 @@ public class MainActivity extends AppCompatActivity {
         }, delayMs);
     }
 
+    private void stopSplashAnimation() {
+        if (splashBookView != null) {
+            splashBookView.stopAnimation();
+        }
+    }
+
     private void fadeOutSplash() {
         if (splashDismissed) {
             return;
         }
         splashDismissed = true;
         if (splashOverlay == null || splashOverlay.getVisibility() != View.VISIBLE) {
+            stopSplashAnimation();
             return;
         }
         try {
@@ -309,18 +322,21 @@ public class MainActivity extends AppCompatActivity {
                     .alpha(0f)
                     .setDuration(260L)
                     .withEndAction(() -> {
+                        stopSplashAnimation();
                         if (splashOverlay != null) {
                             splashOverlay.setVisibility(View.GONE);
                         }
                     })
                     .start();
         } catch (Exception ignored) {
+            stopSplashAnimation();
             splashOverlay.setVisibility(View.GONE);
         }
     }
 
     private void hideSplashImmediately() {
         splashDismissed = true;
+        stopSplashAnimation();
         if (splashOverlay != null) {
             splashOverlay.setVisibility(View.GONE);
         }
@@ -414,6 +430,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         mainHandler.removeCallbacksAndMessages(null);
+        stopSplashAnimation();
         try {
             if (tts != null) {
                 tts.stop();

@@ -1,4 +1,4 @@
-name: Build SeohoVoca APK v0.901
+name: Build SeohoVoca APK v0.903
 
 on:
   workflow_dispatch:
@@ -35,15 +35,15 @@ jobs:
       - name: Build installable debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Rename APK to SeohoVoca_v0.901.apk
+      - name: Rename APK to SeohoVoca_v0.903.apk
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/SeohoVoca_v0.901.apk
-          ls -lh out/SeohoVoca_v0.901.apk
+          cp app/build/outputs/apk/debug/app-debug.apk out/SeohoVoca_v0.903.apk
+          ls -lh out/SeohoVoca_v0.903.apk
 
-      - name: Upload SeohoVoca_v0.901.apk artifact
+      - name: Upload SeohoVoca_v0.903.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SeohoVoca-v0.901-APK
-          path: out/SeohoVoca_v0.901.apk
+          name: SeohoVoca-v0.903-APK
+          path: out/SeohoVoca_v0.903.apk
           retention-days: 30

@@ -75,7 +75,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- 네이티브 스플래시 오버레이 (최상단, 로드 및 안내 바 닫힘 동안 부드럽게 표시) -->
+    <!-- 네이티브 스플래시 오버레이 (책장 넘김 & 별 반짝임 140dp 애니메이션) -->
     <LinearLayout
         android:id="@+id/splashOverlay"
         android:layout_width="match_parent"
@@ -88,16 +88,16 @@
         android:padding="32dp"
         android:visibility="visible">
 
-        <ImageView
-            android:layout_width="92dp"
-            android:layout_height="92dp"
-            android:contentDescription="@string/app_name"
-            android:src="@mipmap/ic_launcher" />
+        <com.seoho.vocab.SplashBookView
+            android:id="@+id/splashBookView"
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:contentDescription="@string/app_name" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:text="@string/app_name"
             android:textColor="@color/text_primary"
             android:textSize="24sp"

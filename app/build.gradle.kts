@@ -10,8 +10,8 @@ android {
         applicationId = "com.seoho.vocab"
         minSdk = 24
         targetSdk = 35
-        versionCode = 901
-        versionName = "0.901"
+        versionCode = 903
+        versionName = "0.903"
     }
 
     buildTypes {
