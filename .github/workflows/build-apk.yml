@@ -32,13 +32,23 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build installable debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Decode signing keystore
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: echo "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/seoho-vocab-release.p12"
+
+      - name: Build signed release APK
+        env:
+          SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/seoho-vocab-release.p12
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
 
       - name: Rename APK to SeohoVoca_v0.903.apk
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/SeohoVoca_v0.903.apk
+          cp app/build/outputs/apk/release/app-release.apk out/SeohoVoca_v0.903.apk
           ls -lh out/SeohoVoca_v0.903.apk
 
       - name: Upload SeohoVoca_v0.903.apk artifact
