@@ -9039,7 +9039,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             .withFailureHandler(function () {
               setSyncStatus("offline", "오프라인 임시 저장");
             })
-            .updateWordStatus({
+            .updateWordStatus({ env: window.__VOCAB_ENV__||"prod",
               wordId: wordId,
               unknownFlag: unknownFlag === "Y" ? "Y" : "N",
               studyStatus: String(studyStatus || (unknownFlag === "Y" ? "UNKNOWN" : "LEARNING")).toUpperCase(),
@@ -9078,7 +9078,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               window.google.script.run
                 .withSuccessHandler(function () { setSyncStatus("ok", "시트 동기화됨"); })
                 .withFailureHandler(function () { setSyncStatus("offline", "오프라인 임시 저장"); })
-                .deleteCustomWord(wid);
+                .deleteCustomWord(wid, window.__VOCAB_ENV__||"prod");
             } catch (e) {}
           }
         } else {
@@ -9307,7 +9307,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               var msg = (err && err.message) ? String(err.message) : "저장 중 오류가 발생했어요.";
               if (typeof showToast === "function") showToast(msg.slice(0, 60));
             })
-            .saveCustomWord(cand);
+            .saveCustomWord(Object.assign({},cand,{env:window.__VOCAB_ENV__||"prod"}));
         } catch (err) {
           if (btnEl) { btnEl.disabled = false; btnEl.textContent = "+ 복습 등록"; }
         }
@@ -10074,7 +10074,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var log = appState.dailyLogs && appState.dailyLogs[todayKey] ? appState.dailyLogs[todayKey] : null;
         var ws = appState.wordStats && appState.wordStats[wordId] ? appState.wordStats[wordId] : null;
         var isLocalMastered = Boolean(ws && String(ws.studyStatus || "").toUpperCase() === "MASTERED");
-        var payload = {
+        var payload = { env: window.__VOCAB_ENV__||"prod",
           wordId: wordId,
           outcome: outcome,
           dateKey: todayKey,
@@ -10150,7 +10150,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               pendingSyncCount = Math.max(0, pendingSyncCount - 1);
               setSyncStatus("offline", "오프라인 임시 저장");
             })
-            .updateWordStatus({
+            .updateWordStatus({ env: window.__VOCAB_ENV__||"prod",
               wordId: wordId,
               unknownFlag: "N",
               studyStatus: "MASTERED",
@@ -10331,7 +10331,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             .withFailureHandler(function () {
               setSyncStatus("offline", "오프라인 임시 저장");
             })
-            .getInitialState();
+            .getInitialState(window.__VOCAB_ENV__||"prod");
         } catch (e) {
           setSyncStatus("offline", "오프라인 임시 저장");
         }
@@ -10691,6 +10691,59 @@ window.addEventListener('load',function(){var el=document.getElementById('feedba
     timer=setTimeout(function(){taps=0;},2000);
     if(taps>=5){taps=0;overlay.classList.remove('hidden');}
   });
+})();
+</script>
+
+<script>
+(function(){
+  var ENV_KEY='seoho_vocab_env';
+  window.__VOCAB_ENV__=(localStorage.getItem(ENV_KEY)==='test')?'test':'prod';
+  var taps=0,timer=null;
+  function envLabel(){return window.__VOCAB_ENV__==='test'?'테스트 DB':'실제 DB';}
+  function closeDev(){var o=document.getElementById('devModeOverlay');if(o)o.remove();}
+  function openDev(){
+    closeDev();
+    var o=document.createElement('div');o.id='devModeOverlay';
+    o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px';
+    o.innerHTML='<div style="background:var(--card,#fff);color:var(--text,#111);border-radius:20px;padding:22px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35)">'
+      +'<h2 style="margin:0 0 6px;font-size:20px">개발자 모드</h2>'
+      +'<p style="margin:0 0 16px;opacity:.75">현재 DB: <b>'+envLabel()+'</b></p>'
+      +'<button id="devDbBtn" style="width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit;font-size:16px">1. DB 전환 ('+(window.__VOCAB_ENV__==='test'?'실제 DB로':'테스트 DB로')+')</button>'
+      +'<button id="devResetAllBtn" style="width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #e11d48;background:transparent;color:#e11d48;font-size:16px">2. 학습 상태 초기화</button>'
+      +'<button id="devResetTodayBtn" style="width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #ccc;background:transparent;color:inherit;font-size:16px">3. 오늘 기록 초기화</button>'
+      +'<button id="devCloseBtn" style="width:100%;padding:12px;margin-top:12px;border-radius:12px;border:0;background:#111827;color:#fff;font-size:16px">닫기</button></div>';
+    document.body.appendChild(o);
+    document.getElementById('devCloseBtn').onclick=closeDev;
+    document.getElementById('devDbBtn').onclick=function(){
+      var next=window.__VOCAB_ENV__==='test'?'prod':'test';
+      localStorage.setItem(ENV_KEY,next);
+      // 환경별 로컬 상태 분리: 기존 상태 키를 환경별로 보관/복원
+      location.reload();
+    };
+    document.getElementById('devResetAllBtn').onclick=function(){
+      if(window.__VOCAB_ENV__==='prod' && !confirm('실제 DB의 학습 상태를 초기화할까요?'))return;
+      if(!confirm(envLabel()+' 학습 상태를 모두 초기화할까요?'))return;
+      google.script.run.withSuccessHandler(function(){
+        Object.keys(localStorage).filter(function(k){return k.indexOf('seoho_vocab_clean_')===0;}).forEach(function(k){localStorage.removeItem(k);});
+        location.reload();
+      }).withFailureHandler(function(e){alert('초기화 실패: '+(e&&e.message||e));}).resetLearningState(window.__VOCAB_ENV__);
+    };
+    document.getElementById('devResetTodayBtn').onclick=function(){
+      if(!confirm('오늘 기록만 초기화할까요?'))return;
+      var d=new Date();var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      google.script.run.withSuccessHandler(function(){
+        Object.keys(localStorage).filter(function(k){return k.indexOf('seoho_vocab_clean_')===0;}).forEach(function(k){
+          try{var st=JSON.parse(localStorage.getItem(k)||'{}');if(st.dailyLogs)delete st.dailyLogs[key];st.todaySolved=0;st.todayUnknown=0;st.todayIds=[];localStorage.setItem(k,JSON.stringify(st));}catch(e){}
+        });
+        location.reload();
+      }).withFailureHandler(function(e){alert('초기화 실패: '+(e&&e.message||e));}).resetTodayLog(window.__VOCAB_ENV__,key);
+    };
+  }
+  document.addEventListener('click',function(e){
+    if(!e.target.closest||!e.target.closest('#brandHomeBtn'))return;
+    taps++;clearTimeout(timer);timer=setTimeout(function(){taps=0;},2500);
+    if(taps>=8){taps=0;openDev();}
+  },true);
 })();
 </script>
 </body>
