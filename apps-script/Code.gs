@@ -1355,6 +1355,12 @@ function resetTodayLog(env, dateKey) {
       for (let i = 0; i < rows.length; i++) {
         if (cellToDateKey_(rows[i][0]) === key) {
           const unknownIds = parseIdList_(rows[i][3]);
+          if (vocab && vocab.getLastRow() >= 2) {
+            const vrows = vocab.getRange(2, 1, vocab.getLastRow() - 1, 17).getValues();
+            vrows.forEach(function(vr){
+              if (cellToDateKey_(vr[15]) === key && String(vr[16]||"").toUpperCase() === "MASTERED" && unknownIds.indexOf(String(vr[0]).trim()) < 0) unknownIds.push(String(vr[0]).trim());
+            });
+          }
           if (vocab) unknownIds.forEach(function(id){
             const r = findVocabRow_(vocab, id);
             if (r >= 2) { vocab.getRange(r,13).setValue("Y"); vocab.getRange(r,17).setValue("UNKNOWN"); }
