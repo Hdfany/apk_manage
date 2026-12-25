@@ -1347,26 +1347,22 @@ function resetLearningState(env) {
 function resetTodayLog(env, dateKey) {
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
+    const ss = getSpreadsheet_(env);
     const logs = ensureTabs(env);
     const key = String(dateKey || cellToDateKey_(new Date())).trim();
+    const vocab = ss.getSheetByName(VOCAB_TAB);
+    if (vocab && vocab.getLastRow() >= 2) {
+      const vrows = vocab.getRange(2, 1, vocab.getLastRow() - 1, 17).getValues();
+      vrows.forEach(function(vr, idx){
+        if (cellToDateKey_(vr[15]) === key && Number(vr[13]) !== 0) {
+          vocab.getRange(idx + 2, 13, 1, 5).setValues([["N", 0, 0, "", "NEW"]]);
+        }
+      });
+    }
     if (logs.getLastRow() >= 2) {
       const rows = logs.getRange(2, 1, logs.getLastRow() - 1, 10).getValues();
-      const vocab = getSpreadsheet_(env).getSheetByName(VOCAB_TAB);
       for (let i = 0; i < rows.length; i++) {
-        if (cellToDateKey_(rows[i][0]) === key) {
-          const unknownIds = parseIdList_(rows[i][3]);
-          if (vocab && vocab.getLastRow() >= 2) {
-            const vrows = vocab.getRange(2, 1, vocab.getLastRow() - 1, 17).getValues();
-            vrows.forEach(function(vr){
-              if (cellToDateKey_(vr[15]) === key && String(vr[16]||"").toUpperCase() === "MASTERED" && unknownIds.indexOf(String(vr[0]).trim()) < 0) unknownIds.push(String(vr[0]).trim());
-            });
-          }
-          if (vocab) unknownIds.forEach(function(id){
-            const r = findVocabRow_(vocab, id);
-            if (r >= 2) { vocab.getRange(r,13).setValue("Y"); vocab.getRange(r,17).setValue("UNKNOWN"); }
-          });
-          logs.getRange(i + 2, 1, 1, 10).clearContent();
-        }
+        if (cellToDateKey_(rows[i][0]) === key) logs.getRange(i + 2, 1, 1, 10).clearContent();
       }
     }
     return { ok: true, env: normalizeEnv_(env), dateKey: key };
