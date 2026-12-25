@@ -8350,7 +8350,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               '</div>' +
               '<div class="review-action-row">' +
                 '<button type="button" data-toggle-meaning="' + w.id + '" class="toggle-meaning-btn btn-press' + (isRevealed ? ' revealed' : '') + '">' +
-                  (isRevealed ? ((w.meaning||w.defKo||'') + ' (' + w.pos + ')') : '👀 뜻 보기') +
+                  (isRevealed ? ((w.meaning||w.defKo||'뜻 정보 없음') + ' (' + w.pos + ')') : '👀 뜻 보기') +
                 '</button>' +
                 actionBtn +
               '</div>' +
@@ -8388,7 +8388,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           return ab - aa;
         });
       }
-      function renderTodayList(){var ids=getTodaySolvedIdsReverse();$("todayListTotal").textContent=ids.length;var listEl=$("todayWordList");$("todayEmptyState").classList.toggle("hidden",ids.length>0);listEl.innerHTML=ids.map(function(id){var w=getWordById(id);var em=CATEGORY_EMOJI[w.category]||"📘";var isRevealed=Boolean(revealedReviewMeanings[id]);return '<div class="word-item"><div class="word-item-top"><div class="word-item-left"><span class="word-emoji-box">'+em+'</span><div class="word-meta"><div class="word-title-row"><span class="word-en">'+w.word+'</span><span class="tier-pill '+tierBadgeClass(w)+'">'+tierShort(w.tierCode)+'</span><span class="tier-pill pos-pill">'+w.pos+'</span></div><p class="word-sub">'+w.category+' · '+w.length+'글자</p></div></div><div class="audio-row"><button type="button" data-speak-word="'+w.word+'" data-speak-lang="en-US" class="audio-btn btn-press">🇺🇸</button><button type="button" data-speak-word="'+w.word+'" data-speak-lang="en-GB" class="audio-btn btn-press">🇬🇧</button></div></div><div class="review-action-row"><button type="button" data-toggle-meaning="'+w.id+'" class="toggle-meaning-btn btn-press'+(isRevealed?' revealed':'')+'">'+(isRevealed?((w.meaning||w.defKo||'')+' ('+w.pos+')'):'👀 뜻 보기')+'</button></div></div>'}).join("");}
+      function renderTodayList(){var ids=getTodaySolvedIdsReverse();$("todayListTotal").textContent=ids.length;var listEl=$("todayWordList");$("todayEmptyState").classList.toggle("hidden",ids.length>0);listEl.innerHTML=ids.map(function(id){var w=getWordById(id);var em=CATEGORY_EMOJI[w.category]||"📘";var isRevealed=Boolean(revealedReviewMeanings[id]);return '<div class="word-item"><div class="word-item-top"><div class="word-item-left"><span class="word-emoji-box">'+em+'</span><div class="word-meta"><div class="word-title-row"><span class="word-en">'+w.word+'</span><span class="tier-pill '+tierBadgeClass(w)+'">'+tierShort(w.tierCode)+'</span><span class="tier-pill pos-pill">'+w.pos+'</span></div><p class="word-sub">'+w.category+' · '+w.length+'글자</p></div></div><div class="audio-row"><button type="button" data-speak-word="'+w.word+'" data-speak-lang="en-US" class="audio-btn btn-press">🇺🇸</button><button type="button" data-speak-word="'+w.word+'" data-speak-lang="en-GB" class="audio-btn btn-press">🇬🇧</button></div></div><div class="review-action-row"><button type="button" data-toggle-meaning="'+w.id+'" class="toggle-meaning-btn btn-press'+(isRevealed?' revealed':'')+'">'+(isRevealed?((w.meaning||w.defKo||'뜻 정보 없음')+' ('+w.pos+')'):'👀 뜻 보기')+'</button></div></div>'}).join("");}
       var tc=$("todayCard"); if(tc) tc.addEventListener("click",function(){renderTodayList();showScreen("today");});
 
       // Calendar Log State & Calculations
@@ -8533,7 +8533,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
                 '</div>' +
                 '<div class="review-action-row">' +
                   '<button type="button" data-toggle-meaning="' + w.id + '" class="toggle-meaning-btn btn-press' + (isRevealed ? ' revealed' : '') + '">' +
-                    (isRevealed ? ((w.meaning||w.defKo||'') + ' (' + w.pos + ')') : '👀 뜻 보기') +
+                    (isRevealed ? ((w.meaning||w.defKo||'뜻 정보 없음') + ' (' + w.pos + ')') : '👀 뜻 보기') +
                   '</button>' +
                 '</div>' +
               '</div>'
@@ -9266,6 +9266,11 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           if (typeof showToast === "function") showToast("오프라인 상태에서는 저장할 수 없어요.");
           return;
         }
+        var chosenMeaning = window.prompt("저장할 뜻을 확인하거나 짧게 고쳐주세요.", cand.meaningKo || cand.defKo || "");
+        if (chosenMeaning === null) return;
+        chosenMeaning = String(chosenMeaning).trim();
+        if (!chosenMeaning) { showToast("뜻을 입력해야 등록할 수 있어요."); return; }
+        cand = Object.assign({}, cand, { meaningKo: chosenMeaning, meaning: chosenMeaning });
         if (btnEl) {
           btnEl.disabled = true;
           btnEl.textContent = "저장 중…";
