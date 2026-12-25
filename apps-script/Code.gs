@@ -1350,9 +1350,17 @@ function resetTodayLog(env, dateKey) {
     const logs = ensureTabs(env);
     const key = String(dateKey || cellToDateKey_(new Date())).trim();
     if (logs.getLastRow() >= 2) {
-      const dates = logs.getRange(2, 1, logs.getLastRow() - 1, 1).getValues();
-      for (let i = 0; i < dates.length; i++) {
-        if (cellToDateKey_(dates[i][0]) === key) logs.getRange(i + 2, 1, 1, 10).clearContent();
+      const rows = logs.getRange(2, 1, logs.getLastRow() - 1, 10).getValues();
+      const vocab = getSpreadsheet_(env).getSheetByName(VOCAB_TAB);
+      for (let i = 0; i < rows.length; i++) {
+        if (cellToDateKey_(rows[i][0]) === key) {
+          const unknownIds = parseIdList_(rows[i][3]);
+          if (vocab) unknownIds.forEach(function(id){
+            const r = findVocabRow_(vocab, id);
+            if (r >= 2) { vocab.getRange(r,13).setValue("Y"); vocab.getRange(r,17).setValue("UNKNOWN"); }
+          });
+          logs.getRange(i + 2, 1, 1, 10).clearContent();
+        }
       }
     }
     return { ok: true, env: normalizeEnv_(env), dateKey: key };
