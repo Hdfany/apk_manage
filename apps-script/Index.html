@@ -503,8 +503,12 @@
     }
 
     .home-review-arrow {
+      display: inline-flex;
+      align-items: center;
       font-size: 12px;
       font-weight: 800;
+      line-height: 1;
+      margin-right: 2px;
       color: var(--rose-dark);
       white-space: nowrap;
     }
@@ -1552,8 +1556,12 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
   color: var(--muted);
 }
 .home-log-arrow {
+  display: inline-flex;
+  align-items: center;
   font-size: 12px;
   font-weight: 800;
+  line-height: 1;
+  margin-right: 2px;
   color: #2563EB;
   white-space: nowrap;
 }
@@ -1683,8 +1691,14 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
   box-shadow: 0 0 0 2px #2563EB inset, 0 2px 8px rgba(245, 158, 11, 0.30);
 }
 .cal-mark.perfect-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 11px;
   line-height: 1;
+  height: 13px;
+  margin-top: -1px;
+  transform: translateY(-1.5px);
 }
 .day-status-badge.perfect {
   background: linear-gradient(135deg, #FEF3C7, #FDE68A);
@@ -2323,7 +2337,6 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       display: inline-block;
       animation: perfectBounce 1.8s ease-in-out infinite;
     }
-
     .perfect-bebe-anim {
       width: min(230px, 72vw);
       aspect-ratio: 1 / 1;
@@ -3426,6 +3439,289 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       border: 1px solid #BAE6FD;
       color: #0369A1;
     }
+    .tier-pill.tier-custom,
+    .word-item .tier-pill.tier-custom {
+      background: #ECFDF5;
+      border: 1px solid #14B8A6;
+      color: #0F766E;
+    }
+    .home-log-icon svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+    }
+    /* Word Search (#screenSearch) */
+    .search-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .search-input-box {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+    .search-input-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+    .search-input-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+    .search-word-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 34px 11px 36px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-word-input:focus {
+      border-color: var(--primary);
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .search-clear-btn:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+    .search-submit-btn {
+      flex-shrink: 0;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      border: 1px solid #3B82F6;
+      white-space: nowrap;
+    }
+    .search-submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .search-history-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .search-history-chips {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .search-history-chips::-webkit-scrollbar {
+      display: none;
+    }
+    .search-history-chip {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-sub);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .search-history-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .search-history-clear-btn {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #FCA5A5;
+      background: rgba(239, 68, 68, 0.12);
+      color: #DC2626;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .search-history-clear-btn:hover {
+      background: rgba(239, 68, 68, 0.22);
+    }
+    .search-review-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #FFE4E6;
+      border: 1px solid #FDA4AF;
+      color: #BE123C;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .search-review-badge:hover {
+      background: #FECDD3;
+    }
+    .search-typo-card {
+      text-align: left;
+      padding: 18px 16px;
+      border: 1.5px solid rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.08);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .search-typo-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 900;
+      color: #B45309;
+    }
+    .search-typo-sub {
+      margin: 5px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-sub);
+    }
+    .search-suggest-label {
+      margin: 12px 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .search-suggest-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .search-suggest-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .search-suggest-chip:hover {
+      filter: brightness(0.95);
+    }
+    .search-source-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      color: #0369A1;
+      white-space: nowrap;
+    }
+    .search-add-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .search-meaning-main {
+      margin: 6px 0 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .search-ipa {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .search-ext-meta {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-sub);
+    }
+    .search-ext-meta .ex-en {
+      margin: 0;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .search-ext-meta .ex-ko {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .search-ext-meta .def-ko {
+      margin: 0 0 6px;
+      color: var(--ink-sub);
+      font-weight: 600;
+    }
+    .search-ext-cta {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0D9488, #0F766E);
+      border: 1px solid #2DD4BF;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .search-loading-card {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--ink-sub);
+      font-size: 13px;
+      font-weight: 700;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .search-section-label {
+      margin: 4px 2px 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
     .word-item .tier-pill.tier-m1 {
       background: #F5F3FF;
       border: 1px solid #DDD6FE;
@@ -3809,6 +4105,92 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       background: #4C1D95;
       border: 1px solid #A78BFA;
       color: #DDD6FE;
+    }
+    :root:not([data-theme="light"]) .tier-pill.tier-custom,
+    :root:not([data-theme="light"]) .word-item .tier-pill.tier-custom {
+      background: #134E4A;
+      border: 1px solid #2DD4BF;
+      color: #99F6E4;
+    }
+    :root:not([data-theme="light"]) #screenSearch .hero-title {
+      color: #FAFAFA;
+    }
+    :root:not([data-theme="light"]) #screenSearch .back-btn {
+      color: #E4E4E7;
+    }
+    :root:not([data-theme="light"]) #screenSearch .back-btn:hover {
+      background: #303036;
+      color: #FAFAFA;
+    }
+    :root:not([data-theme="light"]) .search-word-input {
+      background: #303036;
+      border-color: #6B7280;
+      color: #FAFAFA;
+    }
+    :root:not([data-theme="light"]) .search-word-input::placeholder {
+      color: #A1A1AA;
+    }
+    :root:not([data-theme="light"]) .search-word-input:focus {
+      border-color: #60A5FA;
+    }
+    :root:not([data-theme="light"]) .search-clear-btn {
+      color: #D4D4D8;
+    }
+    :root:not([data-theme="light"]) .search-history-chip {
+      background: #303036;
+      border-color: #6B7280;
+      color: #E4E4E7;
+    }
+    :root:not([data-theme="light"]) .search-history-chip:hover {
+      border-color: #60A5FA;
+      color: #93C5FD;
+    }
+    :root:not([data-theme="light"]) .search-history-clear-btn {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #FDA4AF;
+    }
+    :root:not([data-theme="light"]) .search-typo-title {
+      color: #FCD34D;
+    }
+    :root:not([data-theme="light"]) .search-source-pill {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7DD3FC;
+    }
+    :root:not([data-theme="light"]) .search-review-badge {
+      background: #4C0519;
+      border-color: #FB7185;
+      color: #FFE4E6;
+    }
+    :root:not([data-theme="light"]) .search-add-btn {
+      background: #273244;
+      border-color: #64748B;
+      color: #93C5FD;
+    }
+    :root:not([data-theme="light"]) .search-meaning-main {
+      color: #FAFAFA;
+    }
+    :root:not([data-theme="light"]) .search-ipa {
+      color: #93C5FD;
+    }
+    :root:not([data-theme="light"]) .search-ext-meta {
+      background: #303036;
+      border-color: #6B7280;
+      color: #E4E4E7;
+    }
+    :root:not([data-theme="light"]) .search-ext-meta .ex-en {
+      color: #FAFAFA;
+    }
+    :root:not([data-theme="light"]) .search-ext-meta .ex-ko,
+    :root:not([data-theme="light"]) .search-ext-meta .def-ko {
+      color: #D4D4D8;
+    }
+    :root:not([data-theme="light"]) .search-section-label {
+      color: #D4D4D8;
+    }
+    :root:not([data-theme="light"]) .search-loading-card {
+      color: #E4E4E7;
     }
     :root:not([data-theme="light"]) .word-item .tier-pill[style*="background:#FFE4E6"] {
       background: #4C0519 !important;
@@ -4498,6 +4880,92 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       background: #4C1D95;
       border: 1px solid #A78BFA;
       color: #DDD6FE;
+    }
+    :root[data-theme="dark"] .tier-pill.tier-custom,
+    :root[data-theme="dark"] .word-item .tier-pill.tier-custom {
+      background: #134E4A;
+      border: 1px solid #2DD4BF;
+      color: #99F6E4;
+    }
+    :root[data-theme="dark"] #screenSearch .hero-title {
+      color: #FAFAFA;
+    }
+    :root[data-theme="dark"] #screenSearch .back-btn {
+      color: #E4E4E7;
+    }
+    :root[data-theme="dark"] #screenSearch .back-btn:hover {
+      background: #303036;
+      color: #FAFAFA;
+    }
+    :root[data-theme="dark"] .search-word-input {
+      background: #303036;
+      border-color: #6B7280;
+      color: #FAFAFA;
+    }
+    :root[data-theme="dark"] .search-word-input::placeholder {
+      color: #A1A1AA;
+    }
+    :root[data-theme="dark"] .search-word-input:focus {
+      border-color: #60A5FA;
+    }
+    :root[data-theme="dark"] .search-clear-btn {
+      color: #D4D4D8;
+    }
+    :root[data-theme="dark"] .search-history-chip {
+      background: #303036;
+      border-color: #6B7280;
+      color: #E4E4E7;
+    }
+    :root[data-theme="dark"] .search-history-chip:hover {
+      border-color: #60A5FA;
+      color: #93C5FD;
+    }
+    :root[data-theme="dark"] .search-history-clear-btn {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #FDA4AF;
+    }
+    :root[data-theme="dark"] .search-typo-title {
+      color: #FCD34D;
+    }
+    :root[data-theme="dark"] .search-source-pill {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7DD3FC;
+    }
+    :root[data-theme="dark"] .search-review-badge {
+      background: #4C0519;
+      border-color: #FB7185;
+      color: #FFE4E6;
+    }
+    :root[data-theme="dark"] .search-add-btn {
+      background: #273244;
+      border-color: #64748B;
+      color: #93C5FD;
+    }
+    :root[data-theme="dark"] .search-meaning-main {
+      color: #FAFAFA;
+    }
+    :root[data-theme="dark"] .search-ipa {
+      color: #93C5FD;
+    }
+    :root[data-theme="dark"] .search-ext-meta {
+      background: #303036;
+      border-color: #6B7280;
+      color: #E4E4E7;
+    }
+    :root[data-theme="dark"] .search-ext-meta .ex-en {
+      color: #FAFAFA;
+    }
+    :root[data-theme="dark"] .search-ext-meta .ex-ko,
+    :root[data-theme="dark"] .search-ext-meta .def-ko {
+      color: #D4D4D8;
+    }
+    :root[data-theme="dark"] .search-section-label {
+      color: #D4D4D8;
+    }
+    :root[data-theme="dark"] .search-loading-card {
+      color: #E4E4E7;
     }
     :root[data-theme="dark"] .word-item .tier-pill[style*="background:#FFE4E6"] {
       background: #4C0519 !important;
@@ -5280,7 +5748,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
                 <p id="homeReviewSub" class="home-review-sub">아직 체크한 단어가 없어요</p>
               </div>
             </div>
-            <span class="home-review-arrow">시작 →</span>
+            <span class="home-review-arrow">›</span>
           </button>
 
           <button id="homeOpenLogBtn" type="button" class="home-log-btn btn-press">
@@ -5291,7 +5759,23 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
                 <p id="homeLogSub" class="home-log-sub">일일 목표 달성 · 연속 학습 기록</p>
               </div>
             </div>
-            <span class="home-log-arrow">열기 →</span>
+            <span class="home-log-arrow">›</span>
+          </button>
+
+          <button id="homeSearchBtn" type="button" class="home-log-btn btn-press">
+            <div class="home-log-left">
+              <span class="home-log-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
+              </span>
+              <div>
+                <p class="home-log-title">단어 검색</p>
+                <p class="home-log-sub">3,000단어 검색 · 없으면 외부 사전 자동 찾기</p>
+              </div>
+            </div>
+            <span class="home-log-arrow">›</span>
           </button>
         </div>
 
@@ -5564,7 +6048,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           <div id="calGrid" class="cal-grid"></div>
           <div class="cal-legend">
             <span class="cal-legend-item"><span style="font-size:11px;line-height:1">👍</span>Perfect</span>
-            <span class="cal-legend-item"><span class="cal-dot" style="background:#10B981"></span>✓ Complete</span>
+            <span class="cal-legend-item"><span class="cal-dot" style="background:#10B981"></span>Complete</span>
             <span class="cal-legend-item"><span class="cal-dot amber"></span>진행 중(오늘)</span>
             <span class="cal-legend-item"><span class="cal-dot rose"></span>미달</span>
             <span class="cal-legend-item"><span class="cal-dot muted"></span>미학습</span>
@@ -5596,6 +6080,32 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           <div id="detailWordList" class="word-list" style="margin-top:12px"></div>
           <p id="detailEmptyMsg" class="brand-sub" style="text-align:center;padding:16px 0">이 날의 학습 기록이 없어요.</p>
         </div>
+      </section>
+
+      <!-- Screen 6: Word Search / Dictionary -->
+      <section id="screenSearch" class="screen hidden">
+        <div class="card">
+          <div class="quiz-top-row" style="margin-bottom:6px;align-items:center">
+            <h2 class="hero-title" style="font-size:22px;font-weight:900;letter-spacing:-0.025em;margin:0">단어 검색</h2>
+            <span class="tier-pill tier-custom">외부 사전 연동</span>
+          </div>
+          <p class="brand-sub" style="margin-top:4px">영단어 또는 한글 뜻으로 검색하세요. 외부 사전 후보 중 원하는 뜻을 골라 복습에 등록해요.</p>
+          <div class="search-bar-wrap">
+            <div class="search-input-box">
+              <span class="search-input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
+              </span>
+              <input id="searchWordInput" type="text" class="search-word-input" placeholder="영단어 또는 뜻 입력..." autocomplete="off" autocapitalize="none" spellcheck="false" />
+              <button id="searchClearBtn" type="button" class="search-clear-btn hidden" aria-label="검색어 지우기">×</button>
+            </div>
+            <button id="searchSubmitBtn" type="button" class="search-submit-btn btn-press">검색</button>
+          </div>
+          <div id="searchHistoryRow" class="search-history-row hidden"></div>
+        </div>
+        <div id="searchResultList" class="word-list"></div>
       </section>
       <div id="completeAlertOverlay" class="complete-alert-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="completeAlertTitle">
       <div class="complete-alert-card">
@@ -5926,7 +6436,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         todayIds: [],
         dailyLogs: {},
         reviewQueue: [],
-        wordStats: {}
+        wordStats: {},
+        wordSynonyms: {}
       };
 
       function loadState() {
@@ -5967,7 +6478,10 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             todayIds: isSameDay ? prevTodayIds : [],
             dailyLogs: logs,
             reviewQueue: Array.isArray(parsed.reviewQueue) ? parsed.reviewQueue : [],
-            wordStats: parsed.wordStats && typeof parsed.wordStats === "object" ? parsed.wordStats : {}
+            wordStats: parsed.wordStats && typeof parsed.wordStats === "object" ? parsed.wordStats : {},
+            customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
+            searchHistory: Array.isArray(parsed.searchHistory) ? parsed.searchHistory : [],
+            wordSynonyms: (parsed.wordSynonyms && typeof parsed.wordSynonyms === "object") ? parsed.wordSynonyms : {}
           };
         } catch (e) {
           return Object.assign({}, defaultState, { dailyLogs: {}, reviewQueue: [], wordStats: {} });
@@ -5983,6 +6497,23 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       }
 
       var appState = loadState();
+      if (Array.isArray(appState.customWords)) {
+        var _cleanCustoms = [];
+        var _dirtyCustom = false;
+        for (var _ci = 0; _ci < appState.customWords.length; _ci++) {
+          var _cwItem = appState.customWords[_ci];
+          if (_cwItem && /^C\d+$/i.test(String(_cwItem.id || "").trim())) {
+            _cleanCustoms.push(_cwItem);
+            registerCustomWordObj(_cwItem);
+          } else {
+            _dirtyCustom = true;
+          }
+        }
+        if (_dirtyCustom) {
+          appState.customWords = _cleanCustoms;
+          saveState();
+        }
+      }
       var revealedReviewMeanings = {};
 
       var session = {
@@ -6001,12 +6532,81 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
 
       function $(id) { return document.getElementById(id); }
       function getWordById(id) { return WORD_BY_ID[id] || null; }
-      function tierShort(tierCode) { return tierCode === 0 ? "E1" : (tierCode === 1 ? "E2" : "M1"); }
+      function isCustomWord(w) {
+        if (!w) return false;
+        var idStr = (typeof w === "string") ? w : (w.id || "");
+        return /^C\d+$/i.test(String(idStr).trim());
+      }
+      function tierShort(tierCode) {
+        if (tierCode === 3 || String(tierCode || "").toUpperCase() === "CUSTOM") return "검색";
+        return tierCode === 0 ? "E1" : (tierCode === 1 ? "E2" : "M1");
+      }
+      function tierBadgeClass(w) {
+        if (isCustomWord(w)) return "tier-custom";
+        return "tier-" + tierShort(w.tierCode).toLowerCase();
+      }
+      function registerCustomWordObj(item) {
+        if (!item || !item.id || !item.word) return null;
+        var id = String(item.id).trim();
+        if (!/^C\d+$/i.test(id)) {
+          return WORD_BY_ID[id] || null;
+        }
+        var wordStr = String(item.word).trim();
+        var existing = WORD_BY_ID[id];
+        var wObj = {
+          id: id,
+          tierCode: 3,
+          tier: "CUSTOM",
+          isCustom: true,
+          word: wordStr,
+          meaning: String(item.meaning || "").trim(),
+          pos: String(item.pos || "기타").trim(),
+          category: String(item.category || "외부검색").trim(),
+          length: Number(item.length) || wordStr.length,
+          imageFileId: String(item.imageFileId || "").trim(),
+          ipa: String(item.ipa || (existing && existing.ipa) || "").trim(),
+          exampleEn: String(item.exampleEn || (existing && existing.exampleEn) || "").trim(),
+          exampleKo: String(item.exampleKo || (existing && existing.exampleKo) || "").trim(),
+          defKo: String(item.defKo || (existing && existing.defKo) || "").trim()
+        };
+        if (existing) {
+          for (var k in wObj) {
+            if (Object.prototype.hasOwnProperty.call(wObj, k)) existing[k] = wObj[k];
+          }
+          wObj = existing;
+        } else {
+          ALL_WORDS.push(wObj);
+          WORD_BY_ID[id] = wObj;
+        }
+        if (typeof appState !== "undefined" && appState) {
+          if (!Array.isArray(appState.customWords)) appState.customWords = [];
+          var found = false;
+          for (var c = 0; c < appState.customWords.length; c++) {
+            if (appState.customWords[c] && appState.customWords[c].id === id) {
+              appState.customWords[c] = {
+                id: wObj.id, word: wObj.word, meaning: wObj.meaning, pos: wObj.pos,
+                tier: "CUSTOM", category: wObj.category, length: wObj.length,
+                ipa: wObj.ipa, exampleEn: wObj.exampleEn, exampleKo: wObj.exampleKo, defKo: wObj.defKo
+              };
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            appState.customWords.unshift({
+              id: wObj.id, word: wObj.word, meaning: wObj.meaning, pos: wObj.pos,
+              tier: "CUSTOM", category: wObj.category, length: wObj.length,
+              ipa: wObj.ipa, exampleEn: wObj.exampleEn, exampleKo: wObj.exampleKo, defKo: wObj.defKo
+            });
+          }
+        }
+        return wObj;
+      }
 
       function countImagedWords() {
         var c = 0;
         for (var i = 0; i < ALL_WORDS.length; i++) {
-          if (ALL_WORDS[i].imageFileId) c++;
+          if (!isCustomWord(ALL_WORDS[i]) && ALL_WORDS[i].imageFileId) c++;
         }
         return c;
       }
@@ -6074,11 +6674,11 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         closeScopeSheet();
         var prevScreen = currentScreenName;
 
-        ["screenHome", "screenQuiz", "screenSummary", "screenReview", "screenToday", "screenLog"].forEach(function (id) {
+        ["screenHome", "screenQuiz", "screenSummary", "screenReview", "screenToday", "screenLog", "screenSearch"].forEach(function (id) {
           var node = $(id);
           if (node) node.classList.add("hidden");
         });
-        var map = { home: "screenHome", quiz: "screenQuiz", summary: "screenSummary", review: "screenReview", today: "screenToday", log: "screenLog" };
+        var map = { home: "screenHome", quiz: "screenQuiz", summary: "screenSummary", review: "screenReview", today: "screenToday", log: "screenLog", search: "screenSearch" };
         var target = $(map[name]);
         if (target) target.classList.remove("hidden");
 
@@ -6101,6 +6701,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         if (name === "today" && typeof renderTodayList === "function") renderTodayList();
         if (name === "review") renderReviewList();
         if (name === "log") renderLogScreen();
+        if (name === "search" && typeof renderSearchScreen === "function") renderSearchScreen();
         if (typeof resetFloatingActions === "function") resetFloatingActions();
         try { window.scrollTo(0, 0); } catch (e) {}
       }
@@ -6738,6 +7339,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var done = 0;
         for (var i = 0; i < ALL_WORDS.length; i++) {
           var w = ALL_WORDS[i];
+          if (isCustomWord(w)) continue;
           var match = false;
           if (mode === "IMG_ALL") match = Boolean(w.imageFileId);
           else if (mode === "E1") match = (w.tierCode === 0);
@@ -6851,7 +7453,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       }
 
       function wordMatchesScope(w, mode) {
-        if (!w) return false;
+        if (!w || isCustomWord(w)) return false;
         if (mode === "IMG_ALL") return Boolean(w.imageFileId);
         if (mode === "E1") return w.tierCode === 0;
         if (mode === "E2") return w.tierCode === 1;
@@ -7113,7 +7715,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         } else if (mode === "M1") {
           base = ALL_WORDS.filter(function (w) { return w.tierCode === 2; });
         } else {
-          base = ALL_WORDS.slice();
+          base = ALL_WORDS.filter(function (w) { return !isCustomWord(w); });
         }
         var newWords = filterUnseenToday(base);
         var reviewWords = getReviewCandidatesForMode(mode);
@@ -7246,6 +7848,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
 
         renderWordIllustration(w);
         $("cardTierBadge").textContent = tierShort(w.tierCode);
+        $("cardTierBadge").className = "tier-pill " + tierBadgeClass(w);
         $("cardIdBadge").textContent = w.id;
         $("cardCategoryBadge").textContent = w.category;
         updateImageToggleUI();
@@ -7734,7 +8337,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
                     '<div class="word-title-row">' +
                       '<span class="word-en">' + w.word + '</span>' +
                       statusBadge +
-                      '<span class="tier-pill tier-' + tierShort(w.tierCode).toLowerCase() + '">' + tierShort(w.tierCode) + '</span>' +
+                      '<span class="tier-pill ' + tierBadgeClass(w) + '">' + tierShort(w.tierCode) + '</span>' +
                       '<span class="tier-pill pos-pill">' + w.pos + '</span>' +
                       imgBadge +
                     '</div>' +
@@ -7786,7 +8389,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           return ab - aa;
         });
       }
-      function renderTodayList(){var ids=getTodaySolvedIdsReverse();$("todayListTotal").textContent=ids.length;var listEl=$("todayWordList");$("todayEmptyState").classList.toggle("hidden",ids.length>0);listEl.innerHTML=ids.map(function(id){var w=getWordById(id);var em=CATEGORY_EMOJI[w.category]||"📘";var isRevealed=Boolean(revealedReviewMeanings[id]);return '<div class="word-item"><div class="word-item-top"><div class="word-item-left"><span class="word-emoji-box">'+em+'</span><div class="word-meta"><div class="word-title-row"><span class="word-en">'+w.word+'</span><span class="tier-pill tier-'+tierShort(w.tierCode).toLowerCase()+'">'+tierShort(w.tierCode)+'</span><span class="tier-pill pos-pill">'+w.pos+'</span></div><p class="word-sub">'+w.category+' · '+w.length+'글자</p></div></div><div class="audio-row"><button type="button" data-speak-word="'+w.word+'" data-speak-lang="en-US" class="audio-btn btn-press">🇺🇸</button><button type="button" data-speak-word="'+w.word+'" data-speak-lang="en-GB" class="audio-btn btn-press">🇬🇧</button></div></div><div class="review-action-row"><button type="button" data-toggle-meaning="'+w.id+'" class="toggle-meaning-btn btn-press'+(isRevealed?' revealed':'')+'">'+(isRevealed?(w.meaning+' ('+w.pos+')'):'👀 뜻 보기')+'</button></div></div>'}).join("");}
+      function renderTodayList(){var ids=getTodaySolvedIdsReverse();$("todayListTotal").textContent=ids.length;var listEl=$("todayWordList");$("todayEmptyState").classList.toggle("hidden",ids.length>0);listEl.innerHTML=ids.map(function(id){var w=getWordById(id);var em=CATEGORY_EMOJI[w.category]||"📘";var isRevealed=Boolean(revealedReviewMeanings[id]);return '<div class="word-item"><div class="word-item-top"><div class="word-item-left"><span class="word-emoji-box">'+em+'</span><div class="word-meta"><div class="word-title-row"><span class="word-en">'+w.word+'</span><span class="tier-pill '+tierBadgeClass(w)+'">'+tierShort(w.tierCode)+'</span><span class="tier-pill pos-pill">'+w.pos+'</span></div><p class="word-sub">'+w.category+' · '+w.length+'글자</p></div></div><div class="audio-row"><button type="button" data-speak-word="'+w.word+'" data-speak-lang="en-US" class="audio-btn btn-press">🇺🇸</button><button type="button" data-speak-word="'+w.word+'" data-speak-lang="en-GB" class="audio-btn btn-press">🇬🇧</button></div></div><div class="review-action-row"><button type="button" data-toggle-meaning="'+w.id+'" class="toggle-meaning-btn btn-press'+(isRevealed?' revealed':'')+'">'+(isRevealed?(w.meaning+' ('+w.pos+')'):'👀 뜻 보기')+'</button></div></div>'}).join("");}
       var tc=$("todayCard"); if(tc) tc.addEventListener("click",function(){renderTodayList();showScreen("today");});
 
       // Calendar Log State & Calculations
@@ -8310,6 +8913,981 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       $("summaryGoHomeBtn").addEventListener("click", function () { showScreen("home"); });
       $("reviewQuizStartBtn").addEventListener("click", function () { startQuiz("REVIEW"); });
       $("reviewEmptyHomeBtn").addEventListener("click", function () { showScreen("home"); });
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function addSearchHistory(q) {
+        var s = String(q || "").trim();
+        if (!s) return;
+        if (!Array.isArray(appState.searchHistory)) appState.searchHistory = [];
+        var next = [s];
+        for (var i = 0; i < appState.searchHistory.length; i++) {
+          if (String(appState.searchHistory[i]).toLowerCase() !== s.toLowerCase()) {
+            next.push(appState.searchHistory[i]);
+          }
+          if (next.length >= 20) break;
+        }
+        appState.searchHistory = next;
+        saveState();
+      }
+
+      function isWordActiveInReview(wordId) {
+        var act = getActiveUnknownIds();
+        return act.indexOf(wordId) !== -1;
+      }
+
+      function registerWordToReview(wordId, opts) {
+        opts = opts || {};
+        var w = getWordById(wordId);
+        if (!w) return false;
+        var todayKey = getTodayStr();
+        if (!appState.wordStats || typeof appState.wordStats !== "object") appState.wordStats = {};
+        var cur = appState.wordStats[wordId] || { wrong: 0, correct: 0, lastReviewed: "" };
+        var alreadyActive = isWordActiveInReview(wordId);
+        if (alreadyActive && !opts.force) {
+          return false;
+        }
+        cur.wrong = Math.max(1, (Number(cur.wrong) || 0) + (alreadyActive ? 0 : 1));
+        cur.lastReviewed = todayKey;
+        cur.unknownFlag = "Y";
+        if (String(cur.studyStatus || "").toUpperCase() === "MASTERED" || !cur.studyStatus || cur.studyStatus === "NEW") {
+          cur.studyStatus = "LEARNING";
+        }
+        cur.manualRequeueAt = Date.now();
+        appState.wordStats[wordId] = cur;
+
+        if (!Array.isArray(appState.reviewQueue)) appState.reviewQueue = [];
+        if (appState.reviewQueue.indexOf(wordId) === -1) {
+          appState.reviewQueue.unshift(wordId);
+        }
+        if (!appState.dailyLogs || typeof appState.dailyLogs !== "object") appState.dailyLogs = {};
+        if (!appState.dailyLogs[todayKey]) appState.dailyLogs[todayKey] = makeEmptyDayLog();
+        var log = normalizeDayLog(appState.dailyLogs[todayKey]);
+        if (log.unknownIds.indexOf(wordId) === -1) {
+          log.unknownIds.push(wordId);
+        }
+        appState.dailyLogs[todayKey] = log;
+        appState.reviewQueue = getActiveUnknownIds();
+        saveState();
+        if (typeof renderHome === "function") renderHome();
+        if (typeof updateAllProgressUI === "function") updateAllProgressUI();
+        if (opts.syncSheet && !isCustomWord(w) && typeof pushWordStatusToSheet === "function") {
+          try { pushWordStatusToSheet(wordId, "Y", "LEARNING"); } catch (e) {}
+        }
+        return true;
+      }
+
+      function applyWordSynonymsMap(synMap) {
+        if (!synMap || typeof synMap !== "object") return;
+        for (var sid in synMap) {
+          if (!Object.prototype.hasOwnProperty.call(synMap, sid)) continue;
+          var wObj = WORD_BY_ID[sid];
+          var arr = synMap[sid];
+          if (wObj && Array.isArray(arr)) {
+            wObj.synonyms = arr.map(function (s) { return String(s || "").trim(); }).filter(Boolean);
+          }
+        }
+      }
+
+      if (appState.wordSynonyms && typeof appState.wordSynonyms === "object") {
+        applyWordSynonymsMap(appState.wordSynonyms);
+      }
+
+      function searchLocalWords(rawQuery) {
+        var q = String(rawQuery || "").trim().toLowerCase();
+        if (!q) return [];
+        var exactEn = [];
+        var prefixEn = [];
+        var partialEn = [];
+        var meaningMatch = [];
+        var synExactMatch = [];
+        var synPartialMatch = [];
+        for (var i = 0; i < ALL_WORDS.length; i++) {
+          var w = ALL_WORDS[i];
+          if (!w || !w.word) continue;
+          var wl = String(w.word).toLowerCase();
+          var ml = String(w.meaning || "").toLowerCase();
+          var syns = Array.isArray(w.synonyms) ? w.synonyms : ((appState.wordSynonyms && Array.isArray(appState.wordSynonyms[w.id])) ? appState.wordSynonyms[w.id] : []);
+          if (wl === q) exactEn.push(w);
+          else if (wl.indexOf(q) === 0) prefixEn.push(w);
+          else if (wl.indexOf(q) !== -1) partialEn.push(w);
+          else if (ml.indexOf(q) !== -1) meaningMatch.push(w);
+          else if (syns.length > 0) {
+            var isExactSyn = syns.some(function (s) { return String(s || "").trim().toLowerCase() === q; });
+            var isPartSyn = !isExactSyn && syns.some(function (s) { return String(s || "").trim().toLowerCase().indexOf(q) !== -1; });
+            if (isExactSyn) synExactMatch.push(w);
+            else if (isPartSyn) synPartialMatch.push(w);
+          }
+        }
+        return exactEn.concat(prefixEn, partialEn, meaningMatch, synExactMatch, synPartialMatch);
+      }
+
+      var lastExternalCandidates = [];
+
+      function pushWordStatusToSheet(wordId, unknownFlag, studyStatus) {
+        if (!hasGasBackend() || !wordId || isCustomWord(wordId)) return;
+        try {
+          window.google.script.run
+            .withSuccessHandler(function (res) {
+              if (res && res.ok) setSyncStatus("ok", "시트 동기화됨");
+            })
+            .withFailureHandler(function () {
+              setSyncStatus("offline", "오프라인 임시 저장");
+            })
+            .updateWordStatus({
+              wordId: wordId,
+              unknownFlag: unknownFlag === "Y" ? "Y" : "N",
+              studyStatus: String(studyStatus || (unknownFlag === "Y" ? "UNKNOWN" : "LEARNING")).toUpperCase(),
+              dateKey: getTodayStr()
+            });
+        } catch (e) {}
+      }
+
+      function unregisterWordFromReview(wordId) {
+        var wid = String(wordId || "").trim();
+        if (!wid) return false;
+        var isCust = isCustomWord(wid);
+        var todayKey = getTodayStr();
+
+        if (Array.isArray(appState.reviewQueue)) {
+          appState.reviewQueue = appState.reviewQueue.filter(function (id) { return id !== wid; });
+        }
+        if (appState.dailyLogs && appState.dailyLogs[todayKey] && Array.isArray(appState.dailyLogs[todayKey].unknownIds)) {
+          appState.dailyLogs[todayKey].unknownIds = appState.dailyLogs[todayKey].unknownIds.filter(function (id) { return id !== wid; });
+        }
+        if (isCust) {
+          if (Array.isArray(appState.customWords)) {
+            appState.customWords = appState.customWords.filter(function (cw) { return cw && cw.id !== wid; });
+          }
+          for (var i = ALL_WORDS.length - 1; i >= 0; i--) {
+            if (ALL_WORDS[i] && ALL_WORDS[i].id === wid) {
+              ALL_WORDS.splice(i, 1);
+            }
+          }
+          delete WORD_BY_ID[wid];
+          if (appState.wordStats && appState.wordStats[wid]) {
+            delete appState.wordStats[wid];
+          }
+          if (hasGasBackend()) {
+            try {
+              window.google.script.run
+                .withSuccessHandler(function () { setSyncStatus("ok", "시트 동기화됨"); })
+                .withFailureHandler(function () { setSyncStatus("offline", "오프라인 임시 저장"); })
+                .deleteCustomWord(wid);
+            } catch (e) {}
+          }
+        } else {
+          if (!appState.wordStats) appState.wordStats = {};
+          var cur = appState.wordStats[wid] || { wrong: 0, correct: 0, lastReviewed: todayKey };
+          cur.unknownFlag = "N";
+          cur.lastReviewed = todayKey;
+          if (String(cur.studyStatus || "").toUpperCase() !== "MASTERED") {
+            cur.studyStatus = "LEARNING";
+          }
+          delete cur.manualRequeueAt;
+          appState.wordStats[wid] = cur;
+          pushWordStatusToSheet(wid, "N", cur.studyStatus);
+        }
+
+        appState.reviewQueue = getActiveUnknownIds();
+        saveState();
+        if (typeof renderHome === "function") renderHome();
+        if (typeof updateAllProgressUI === "function") updateAllProgressUI();
+        if (typeof showToast === "function") {
+          showToast(isCust ? "✓ 복습 및 저장 목록에서 삭제했어요." : "✓ 복습 목록에서 해제했어요.");
+        }
+        return true;
+      }
+
+      function sourceLabelKo(src) {
+        var s = String(src || "").toLowerCase();
+        if (s === "wiktionary") return "위키사전";
+        if (s === "datamuse") return "영영사전";
+        if (s === "translate") return "자동번역";
+        return "영영사전";
+      }
+
+      function buildSearchWordCardHtml(w, opts) {
+        opts = opts || {};
+        var isCust = isCustomWord(w);
+        var em = isCust ? "🔎" : (CATEGORY_EMOJI[w.category] || "📘");
+        var isRev = isWordActiveInReview(w.id);
+        var idSuffix = (opts.showIdInBadge && w.id) ? ' (' + escapeHtml(w.id) + ')' : '';
+        var badgeHtml = isRev
+          ? '<button type="button" class="search-review-badge btn-press" data-search-remove="' + escapeHtml(w.id) + '" title="클릭하여 복습에서 해제">✓ 복습 등록됨' + idSuffix + '</button>'
+          : '<button type="button" class="search-add-btn btn-press" data-search-add="' + escapeHtml(w.id) + '">+ 복습 등록</button>';
+        var ipaHtml = w.ipa ? ' <span class="search-ipa">' + escapeHtml(w.ipa) + '</span>' : '';
+        var metaParts = [];
+        if (w.defKo) metaParts.push('<p class="def-ko">' + escapeHtml(w.defKo) + '</p>');
+        if (w.exampleEn) metaParts.push('<p class="ex-en">' + escapeHtml(w.exampleEn) + '</p>');
+        if (w.exampleKo) metaParts.push('<p class="ex-ko">' + escapeHtml(w.exampleKo) + '</p>');
+        var metaHtml = metaParts.length > 0 ? '<div class="search-ext-meta">' + metaParts.join("") + '</div>' : '';
+        return (
+          '<div class="word-item">' +
+            '<div class="word-item-top">' +
+              '<div class="word-item-left">' +
+                '<span class="word-emoji-box">' + em + '</span>' +
+                '<div class="word-meta">' +
+                  '<div class="word-title-row">' +
+                    '<span class="word-en">' + escapeHtml(w.word) + '</span>' +
+                    ipaHtml +
+                  '</div>' +
+                  '<div class="word-title-row" style="margin-top:3px">' +
+                    '<span class="tier-pill ' + tierBadgeClass(w) + '">' + tierShort(w.tierCode) + '</span>' +
+                    '<span class="tier-pill pos-pill">' + escapeHtml(w.pos || "기타") + '</span>' +
+                    '<span class="word-sub" style="margin:0">' + escapeHtml(w.category || "") + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="audio-row">' +
+                '<button type="button" data-speak-word="' + escapeHtml(w.word) + '" data-speak-lang="en-US" class="audio-btn btn-press" style="padding:6px 8px">🇺🇸</button>' +
+                '<button type="button" data-speak-word="' + escapeHtml(w.word) + '" data-speak-lang="en-GB" class="audio-btn btn-press" style="padding:6px 8px">🇬🇧</button>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px">' +
+              '<p class="search-meaning-main" style="margin:0">' + escapeHtml(w.meaning || "") + '</p>' +
+              badgeHtml +
+            '</div>' +
+            (function () {
+              var sq = String(opts.searchQuery || "").trim().toLowerCase();
+              var syns = Array.isArray(w.synonyms) ? w.synonyms : ((appState.wordSynonyms && Array.isArray(appState.wordSynonyms[w.id])) ? appState.wordSynonyms[w.id] : []);
+              if (!sq || syns.length === 0) return "";
+              var matchedSyn = syns.some(function (s) { return String(s || "").trim().toLowerCase().indexOf(sq) !== -1; });
+              if (!matchedSyn) return "";
+              return '<p class="search-syn-line" style="margin:4px 0 0;font-size:11.5px;color:var(--muted);line-height:1.35">유의어: ' + escapeHtml(syns.join(", ")) + '</p>';
+            })() +
+            metaHtml +
+          '</div>'
+        );
+      }
+
+      function buildCandidateCardHtml(cand, idx) {
+        var ipaHtml = cand.ipa ? ' <span class="search-ipa">' + escapeHtml(cand.ipa) + '</span>' : '';
+        var metaParts = [];
+        if (cand.defKo && cand.defKo !== cand.meaningKo) metaParts.push('<p class="def-ko">' + escapeHtml(cand.defKo) + '</p>');
+        if (cand.defEn) metaParts.push('<p class="ex-en" style="opacity:.82">' + escapeHtml(cand.defEn) + '</p>');
+        if (cand.exampleEn) metaParts.push('<p class="ex-en">' + escapeHtml(cand.exampleEn) + '</p>');
+        if (cand.exampleKo) metaParts.push('<p class="ex-ko">' + escapeHtml(cand.exampleKo) + '</p>');
+        var metaHtml = metaParts.length > 0 ? '<div class="search-ext-meta">' + metaParts.join("") + '</div>' : '';
+        return (
+          '<div class="word-item" data-candidate-card="' + idx + '">' +
+            '<div class="word-item-top">' +
+              '<div class="word-item-left">' +
+                '<span class="word-emoji-box">🌐</span>' +
+                '<div class="word-meta">' +
+                  '<div class="word-title-row">' +
+                    '<span class="word-en">' + escapeHtml(cand.word) + '</span>' +
+                    ipaHtml +
+                  '</div>' +
+                  '<div class="word-title-row" style="margin-top:3px">' +
+                    '<span class="tier-pill pos-pill">' + escapeHtml(cand.pos || "기타") + '</span>' +
+                    '<span class="search-source-pill">' + escapeHtml(sourceLabelKo(cand.source)) + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="audio-row">' +
+                '<button type="button" data-speak-word="' + escapeHtml(cand.word) + '" data-speak-lang="en-US" class="audio-btn btn-press" style="padding:6px 8px">🇺🇸</button>' +
+                '<button type="button" data-speak-word="' + escapeHtml(cand.word) + '" data-speak-lang="en-GB" class="audio-btn btn-press" style="padding:6px 8px">🇬🇧</button>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px">' +
+              '<p class="search-meaning-main" style="margin:0">' + escapeHtml(cand.meaningKo || cand.defKo || "") + '</p>' +
+              '<button type="button" class="search-add-btn btn-press" data-save-candidate="' + idx + '">+ 복습 등록</button>' +
+            '</div>' +
+            metaHtml +
+          '</div>'
+        );
+      }
+
+      function renderSearchHistoryChips() {
+        var row = $("searchHistoryRow");
+        if (!row) return;
+        var hist = Array.isArray(appState.searchHistory) ? appState.searchHistory : [];
+        if (hist.length === 0) {
+          row.classList.add("hidden");
+          row.innerHTML = "";
+          return;
+        }
+        row.classList.remove("hidden");
+        var chipsHtml = hist.slice(0, 10).map(function (h) {
+          return '<button type="button" class="search-history-chip" data-search-history="' + escapeHtml(h) + '">' + escapeHtml(h) + '</button>';
+        }).join("");
+        row.innerHTML =
+          '<div class="search-history-chips">' + chipsHtml + '</div>' +
+          '<button type="button" class="search-history-clear-btn btn-press" data-clear-search-history="1">이력 삭제</button>';
+      }
+
+      function clearSearchHistory() {
+        appState.searchHistory = [];
+        saveState();
+        renderSearchHistoryChips();
+        if (typeof showToast === "function") showToast("검색 이력을 삭제했어요.");
+      }
+
+      function renderSearchScreen() {
+        var input = $("searchWordInput");
+        var q = input ? String(input.value || "").trim() : "";
+        var clearBtn = $("searchClearBtn");
+        if (clearBtn) clearBtn.classList.toggle("hidden", !q);
+        renderSearchHistoryChips();
+
+        var listEl = $("searchResultList");
+        if (!listEl) return;
+        if (q) {
+          runWordSearch(q, { skipExternal: true });
+          return;
+        }
+        var customs = [];
+        for (var i = ALL_WORDS.length - 1; i >= 0; i--) {
+          if (isCustomWord(ALL_WORDS[i])) customs.push(ALL_WORDS[i]);
+        }
+        if (customs.length === 0) {
+          listEl.innerHTML =
+            '<div class="card empty-state">' +
+              '<div style="font-size:40px;margin-bottom:8px">🔎</div>' +
+              '<h3 class="section-title" style="font-size:15px">찾고 싶은 단어를 입력해 보세요!</h3>' +
+              '<p class="brand-sub" style="margin:6px 0 0">3,000단어에 없는 단어도 외부 사전 후보 중<br>원하는 뜻을 골라 나만의 단어장(C0001~)에 저장해요.</p>' +
+            '</div>';
+          return;
+        }
+        listEl.innerHTML =
+          '<p class="search-section-label">내가 검색해 저장한 단어 (' + customs.length + ')</p>' +
+          customs.map(function (w) { return buildSearchWordCardHtml(w, { showIdInBadge: true }); }).join("");
+      }
+
+      function saveSelectedCandidate(idx, btnEl) {
+        var cand = lastExternalCandidates[idx];
+        if (!cand) return;
+        if (!hasGasBackend()) {
+          if (typeof showToast === "function") showToast("오프라인 상태에서는 저장할 수 없어요.");
+          return;
+        }
+        if (btnEl) {
+          btnEl.disabled = true;
+          btnEl.textContent = "저장 중…";
+        }
+        try {
+          window.google.script.run
+            .withSuccessHandler(function (res) {
+              if (!res || !res.ok || !res.item) {
+                if (btnEl) { btnEl.disabled = false; btnEl.textContent = "+ 복습 등록"; }
+                if (typeof showToast === "function") showToast((res && res.error) ? res.error : "저장에 실패했어요.");
+                return;
+              }
+              var savedItem = res.item;
+              var targetId = String(savedItem.id || "").trim();
+              var wObj = null;
+              if (isCustomWord(targetId)) {
+                wObj = registerCustomWordObj(savedItem);
+                registerWordToReview(targetId, { force: true, syncSheet: false });
+              } else {
+                wObj = WORD_BY_ID[targetId] || null;
+                if (wObj) registerWordToReview(targetId, { force: true, syncSheet: true });
+              }
+              if (btnEl && btnEl.parentNode) {
+                var newBtn = document.createElement("button");
+                newBtn.type = "button";
+                newBtn.className = "search-review-badge btn-press";
+                newBtn.setAttribute("data-search-remove", targetId);
+                newBtn.title = "클릭하여 복습에서 해제";
+                newBtn.textContent = "✓ 복습 등록됨 (" + targetId + ")";
+                btnEl.parentNode.replaceChild(newBtn, btnEl);
+              }
+              if (typeof showToast === "function") {
+                showToast("✓ '" + (wObj ? wObj.word : cand.word) + "' 복습 등록 완료 (" + targetId + ")");
+              }
+            })
+            .withFailureHandler(function (err) {
+              if (btnEl) { btnEl.disabled = false; btnEl.textContent = "+ 복습 등록"; }
+              var msg = (err && err.message) ? String(err.message) : "저장 중 오류가 발생했어요.";
+              if (typeof showToast === "function") showToast(msg.slice(0, 60));
+            })
+            .saveCustomWord(cand);
+        } catch (err) {
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = "+ 복습 등록"; }
+        }
+      }
+
+      function calcLevenshtein(a, b) {
+        var s = String(a || "").toLowerCase();
+        var t = String(b || "").toLowerCase();
+        var m = s.length, n = t.length;
+        if (m === 0) return n;
+        if (n === 0) return m;
+        var prev = new Array(n + 1);
+        var curr = new Array(n + 1);
+        for (var j = 0; j <= n; j++) prev[j] = j;
+        for (var i = 1; i <= m; i++) {
+          curr[0] = i;
+          var sc = s.charCodeAt(i - 1);
+          for (var j2 = 1; j2 <= n; j2++) {
+            var cost = sc === t.charCodeAt(j2 - 1) ? 0 : 1;
+            curr[j2] = Math.min(prev[j2] + 1, curr[j2 - 1] + 1, prev[j2 - 1] + cost);
+          }
+          for (var j3 = 0; j3 <= n; j3++) prev[j3] = curr[j3];
+        }
+        return prev[n];
+      }
+
+      function findLocalSimilarWords(rawQuery, maxResults) {
+        var q = String(rawQuery || "").trim().toLowerCase();
+        if (!q || /[\uAC00-\uD7A3\u3131-\u318E]/.test(q)) return [];
+        var maxDist = q.length <= 4 ? 1 : 2;
+        var seen = {};
+        var matches = [];
+        for (var i = 0; i < ALL_WORDS.length; i++) {
+          var w = ALL_WORDS[i];
+          if (!w || !w.word) continue;
+          var wl = String(w.word).trim().toLowerCase();
+          if (!wl || wl === q || seen[wl]) continue;
+          if (Math.abs(wl.length - q.length) > maxDist) continue;
+          var d = calcLevenshtein(q, wl);
+          if (d > 0 && d <= maxDist) {
+            seen[wl] = true;
+            matches.push({
+              id: w.id || "",
+              word: w.word,
+              meaningKo: w.meaning || "",
+              distance: d
+            });
+          }
+        }
+        matches.sort(function (x, y) {
+          if (x.distance !== y.distance) return x.distance - y.distance;
+          var dlx = Math.abs(String(x.word).length - q.length);
+          var dly = Math.abs(String(y.word).length - q.length);
+          if (dlx !== dly) return dlx - dly;
+          return String(x.word).localeCompare(String(y.word));
+        });
+        return matches.slice(0, maxResults || 5);
+      }
+
+      function buildTypoWarningCardHtml(query, message, serverSuggestions) {
+        var merged = [];
+        var seen = {};
+        var srv = Array.isArray(serverSuggestions) ? serverSuggestions : [];
+        var loc = findLocalSimilarWords(query, 5);
+        srv.concat(loc).forEach(function (s) {
+          if (!s || !s.word) return;
+          var k = String(s.word).trim().toLowerCase();
+          if (!k || seen[k]) return;
+          seen[k] = true;
+          merged.push(s);
+        });
+        merged.sort(function (x, y) { return (Number(x.distance) || 9) - (Number(y.distance) || 9); });
+        merged = merged.slice(0, 5);
+
+        var sugHtml = "";
+        if (merged.length > 0) {
+          sugHtml =
+            '<p class="search-suggest-label">혹시 이 단어를 찾으셨나요?</p>' +
+            '<div class="search-suggest-chips">' +
+              merged.map(function (s) {
+                var label = s.word + (s.meaningKo ? ' · ' + s.meaningKo : '');
+                return '<button type="button" class="search-suggest-chip btn-press" data-suggest-word="' + escapeHtml(s.word) + '">' + escapeHtml(label) + '</button>';
+              }).join("") +
+            '</div>';
+        }
+        return (
+          '<div class="card search-typo-card">' +
+            '<p class="search-typo-title">⚠️ ' + escapeHtml(message || "사전에 없는 단어이거나 철자가 틀린 것 같아요.") + '</p>' +
+            '<p class="search-typo-sub">입력한 <strong>&lsquo;' + escapeHtml(query) + '&rsquo;</strong>은(는) 잘못된 철자일 수 있어 복습 목록에 등록하지 않았어요.</p>' +
+            sugHtml +
+          '</div>'
+        );
+      }
+
+            function buildApiErrorCardHtml(query, message, debug) {
+        var d = debug || {};
+        var diag = "dict:" + (d.dictApiCode || 0) + ", wiki:" + (d.wikiCode || 0) + ", dm:" + (d.dmCode || 0);
+        return (
+          '<div class="card search-loading-card" style="border:1.5px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.06)">' +
+            '<div style="font-weight:900;margin-bottom:4px">🌐 ' + escapeHtml(message || "사전 서버 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.") + '</div>' +
+            '<div style="font-size:11.5px;opacity:.78;word-break:break-word;overflow-wrap:anywhere;">(' + escapeHtml(diag) + ')</div>' +
+          '</div>'
+        );
+      }
+
+      function mapClientPosKo(pos) {
+        var k = String(pos || "").trim().toLowerCase();
+        var m = { n: "명사", noun: "명사", v: "동사", verb: "동사", adj: "형용사", adjective: "형용사", adv: "부사", adverb: "부사", preposition: "전치사", phrase: "숙어/표현" };
+        return m[k] || "기타";
+      }
+
+      function normalizeClientEnQueries(rawText) {
+        var cleaned = String(rawText || "")
+          .toLowerCase()
+          .replace(/\([^)]*\)/g, " ")
+          .replace(/^["'“”‘’\s]+|["'“”‘’.,!?;:\s]+$/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!cleaned) return [];
+        var stripped = cleaned;
+        for (var i = 0; i < 3; i++) {
+          var next = stripped.replace(/^(to|a|an|the)\s+/i, "").trim();
+          if (next === stripped) break;
+          stripped = next;
+        }
+        var out = [];
+        var pushUnique = function (term) {
+          var t = String(term || "").trim().toLowerCase();
+          if (!t || t.length < 2) return;
+          if (out.indexOf(t) === -1) out.push(t);
+        };
+        pushUnique(stripped);
+        var stopWords = { a: 1, an: 1, the: 1, to: 1, of: 1, in: 1, on: 1, at: 1, for: 1, with: 1, by: 1, from: 1, be: 1, do: 1, is: 1, are: 1, and: 1, or: 1, it: 1 };
+        var tokens = stripped.split(/\s+/).filter(function (w) {
+          return w.length >= 2 && !stopWords[w] && /^[a-z][a-z'-]*$/.test(w);
+        });
+        for (var j = 0; j < tokens.length && out.length < 3; j++) {
+          pushUnique(tokens[j]);
+        }
+        if (tokens.length >= 2 && out.length < 3) {
+          pushUnique(tokens[tokens.length - 1]);
+        }
+        return out.slice(0, 3);
+      }
+
+      function tryBrowserDictionaryFetch(rawQuery, serverDebug, listEl) {
+        var q = String(rawQuery || "").trim();
+        if (!q || typeof fetch !== "function") {
+          listEl.innerHTML = buildApiErrorCardHtml(q, "사전 서버 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.", serverDebug);
+          return;
+        }
+        var isKorean = /[\uAC00-\uD7A3\u3131-\u318E]/.test(q);
+        var dStats = Object.assign({}, serverDebug || {});
+
+        var runDirectTerms = function (enTerms) {
+          if (!enTerms || enTerms.length === 0) {
+            listEl.innerHTML = '<div class="card search-loading-card">한글 검색어를 영어로 변환하지 못했어요. 영어 단어로 다시 검색해 주세요.</div>';
+            return;
+          }
+          var cands = [];
+          var pushUniqueCand = function (cand) {
+            if (!cand || !cand.defEn || cands.length >= 5) return;
+            var low = cand.defEn.toLowerCase();
+            if (cands.some(function (x) { return x.defEn.toLowerCase() === low; })) return;
+            cands.push(cand);
+          };
+
+          var fetchOneTerm = function (term) {
+            var ql = String(term || "").trim().toLowerCase();
+            if (!ql) return Promise.resolve();
+            var dmUrl = "https://api.datamuse.com/words?sp=" + encodeURIComponent(ql) + "&md=dp&max=5";
+            var dictUrl = "https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(ql);
+            var wikiUrl = "https://en.wiktionary.org/api/rest_v1/page/definition/" + encodeURIComponent(ql);
+
+            return Promise.allSettled([
+              fetch(dictUrl).then(function (r) { dStats.dictApiCode = r.status; return r.ok ? r.json() : []; }),
+              fetch(wikiUrl).then(function (r) { dStats.wikiCode = r.status; return r.ok ? r.json() : null; }),
+              fetch(dmUrl).then(function (r) { dStats.dmCode = r.status; return r.ok ? r.json() : []; })
+            ]).then(function (results) {
+              var dictData = (results[0].status === "fulfilled" && Array.isArray(results[0].value)) ? results[0].value : [];
+              for (var e = 0; e < dictData.length && cands.length < 5; e++) {
+                var ent = dictData[e];
+                var meanings = (ent && Array.isArray(ent.meanings)) ? ent.meanings : [];
+                var ipa = (ent && ent.phonetic) ? String(ent.phonetic) : "";
+                for (var m = 0; m < meanings.length && cands.length < 5; m++) {
+                  var defs = Array.isArray(meanings[m].definitions) ? meanings[m].definitions : [];
+                  if (!defs.length || !defs[0].definition) continue;
+                  pushUniqueCand({
+                    word: ent.word || ql,
+                    ipa: ipa,
+                    pos: mapClientPosKo(meanings[m].partOfSpeech),
+                    meaningKo: "",
+                    defEn: String(defs[0].definition).trim(),
+                    defKo: "",
+                    exampleEn: String(defs[0].example || "").trim(),
+                    exampleKo: "",
+                    source: "dictionaryapi"
+                  });
+                }
+              }
+              var wikiData = (results[1].status === "fulfilled" && results[1].value && Array.isArray(results[1].value.en)) ? results[1].value.en : [];
+              for (var w = 0; w < wikiData.length && cands.length < 5; w++) {
+                var wSec = wikiData[w];
+                var wDefs = (wSec && Array.isArray(wSec.definitions)) ? wSec.definitions : [];
+                for (var wd = 0; wd < wDefs.length && cands.length < 5; wd++) {
+                  var cleanDef = String(wDefs[wd].definition || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+                  if (!cleanDef) continue;
+                  pushUniqueCand({
+                    word: ql,
+                    ipa: "",
+                    pos: mapClientPosKo(wSec.partOfSpeech),
+                    meaningKo: "",
+                    defEn: cleanDef,
+                    defKo: "",
+                    exampleEn: "",
+                    exampleKo: "",
+                    source: "wiktionary"
+                  });
+                }
+              }
+              var dmData = (results[2].status === "fulfilled" && Array.isArray(results[2].value)) ? results[2].value : [];
+              for (var i = 0; i < dmData.length && cands.length < 5; i++) {
+                var dm = dmData[i];
+                if (!dm || String(dm.word || "").toLowerCase() !== ql) continue;
+                var dDefs = Array.isArray(dm.defs) ? dm.defs : [];
+                for (var d = 0; d < dDefs.length && cands.length < 5; d++) {
+                  var raw = String(dDefs[d] || "");
+                  var ti = raw.indexOf("\t");
+                  var pTag = ti >= 0 ? raw.slice(0, ti) : "";
+                  var defText = (ti >= 0 ? raw.slice(ti + 1) : raw).trim();
+                  if (!defText) continue;
+                  pushUniqueCand({
+                    word: dm.word,
+                    ipa: "",
+                    pos: mapClientPosKo(pTag),
+                    meaningKo: "",
+                    defEn: defText,
+                    defKo: "",
+                    exampleEn: "",
+                    exampleKo: "",
+                    source: "datamuse"
+                  });
+                }
+              }
+            });
+          };
+
+          var chain = Promise.resolve();
+          for (var t = 0; t < enTerms.length; t++) {
+            (function (term) {
+              chain = chain.then(function () {
+                if (cands.length >= 5) return;
+                return fetchOneTerm(term);
+              });
+            })(enTerms[t]);
+          }
+
+          chain.then(function () {
+            if (cands.length === 0) {
+              var okResp = (dStats.dictApiCode === 200 || dStats.dictApiCode === 404 || dStats.wikiCode === 200 || dStats.wikiCode === 404 || dStats.dmCode === 200);
+              if (okResp) {
+                if (isKorean) {
+                  listEl.innerHTML = '<div class="card search-loading-card">‘' + escapeHtml(q) + '’에 해당하는 영단어를 사전에서 찾지 못했어요. 영어 단어로 직접 검색해 보세요.</div>';
+                } else {
+                  listEl.innerHTML = buildTypoWarningCardHtml(q, "사전에 없는 단어이거나 철자가 틀린 것 같아요.", []);
+                }
+              } else {
+                listEl.innerHTML = buildApiErrorCardHtml(q, "사전 서버 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.", dStats);
+              }
+              return;
+            }
+
+            var renderBrowserCands = function (translated) {
+              for (var k = 0; k < cands.length; k++) {
+                var ko = (translated && translated[k]) ? String(translated[k]).trim() : "";
+                cands[k].defKo = ko;
+                cands[k].meaningKo = ko || (isKorean ? q : cands[k].defEn);
+              }
+              lastExternalCandidates = cands;
+              var htmlParts = ['<p class="search-section-label">외부 사전 후보 ' + cands.length + '건 — 원하는 뜻을 골라 등록하세요</p>'];
+              for (var j = 0; j < cands.length; j++) {
+                htmlParts.push(buildCandidateCardHtml(cands[j], j));
+              }
+              listEl.innerHTML = htmlParts.join("");
+            };
+
+            var runObj = window.google && window.google.script && window.google.script.run;
+            if (runObj && typeof runObj.translateTexts === "function") {
+              runObj
+                .withSuccessHandler(function (trRes) { renderBrowserCands(trRes && trRes.results); })
+                .withFailureHandler(function () { renderBrowserCands([]); })
+                .translateTexts(cands.map(function (c) { return c.defEn; }));
+            } else {
+              renderBrowserCands([]);
+            }
+          }).catch(function () {
+            listEl.innerHTML = buildApiErrorCardHtml(q, "사전 서버 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.", dStats);
+          });
+        };
+
+        if (isKorean) {
+          var runObjKo = window.google && window.google.script && window.google.script.run;
+          if (runObjKo && typeof runObjKo.translateTexts === "function") {
+            runObjKo
+              .withSuccessHandler(function (trRes) {
+                var trWord = (trRes && Array.isArray(trRes.results) && trRes.results[0]) ? String(trRes.results[0]).trim() : "";
+                var terms = normalizeClientEnQueries(trWord);
+                runDirectTerms(terms);
+              })
+              .withFailureHandler(function () {
+                listEl.innerHTML = '<div class="card search-loading-card">한글 검색어를 영어로 변환하지 못했어요. 영어 단어로 다시 검색해 주세요.</div>';
+              })
+              .translateTexts([q], "ko", "en");
+          } else {
+            listEl.innerHTML = '<div class="card search-loading-card">한글 검색어를 영어로 변환하지 못했어요. 영어 단어로 다시 검색해 주세요.</div>';
+          }
+          return;
+        }
+
+        runDirectTerms([q.toLowerCase()]);
+      }
+
+            function triggerExternalWordSearch(rawQuery) {
+        var q = String(rawQuery || "").trim();
+        var listEl = $("searchResultList");
+        if (!q || !listEl) return;
+        lastExternalCandidates = [];
+        if (!hasGasBackend()) {
+          listEl.innerHTML =
+            '<div class="card search-loading-card">오프라인 상태에서는 외부 사전을 검색할 수 없어요.</div>';
+          return;
+        }
+        listEl.innerHTML =
+          '<div class="card search-loading-card">🌐 외부 사전에서 <strong>' + escapeHtml(q) + '</strong> 후보 찾는 중…</div>';
+        try {
+          window.google.script.run
+            .withSuccessHandler(function (res) {
+              if (!res || !res.ok) {
+                var msg = (res && (res.message || res.error)) ? (res.message || res.error) : "사전에 없는 단어이거나 철자가 틀린 것 같아요.";
+                if (res && res.errorCode === "KO_TRANSLATE_NOT_FOUND") {
+                  listEl.innerHTML = '<div class="card search-loading-card">' + escapeHtml(msg) + '</div>';
+                  return;
+                }
+                if (res && (res.notFound || res.errorCode === "NOT_IN_DICTIONARY")) {
+                  listEl.innerHTML = buildTypoWarningCardHtml(q, msg, res.suggestions);
+                  return;
+                }
+                if (res && res.errorCode === "DICT_API_ERROR") {
+                  tryBrowserDictionaryFetch(q, res.debug, listEl);
+                  return;
+                }
+                var codeTag = (res && res.errorCode) ? ' <span style="font-size:12px;opacity:.72">(' + escapeHtml(res.errorCode) + ')</span>' : '';
+                listEl.innerHTML =
+                  '<div class="card search-loading-card">' + escapeHtml(msg) + codeTag + '</div>';
+                return;
+              }
+              addSearchHistory(q);
+              renderSearchHistoryChips();
+
+              var parts = [];
+              if (res.existingItem && res.existingItem.id) {
+                var exId = String(res.existingItem.id).trim();
+                var exObj = isCustomWord(exId) ? registerCustomWordObj(res.existingItem) : (WORD_BY_ID[exId] || null);
+                if (exObj) {
+                  parts.push('<p class="search-section-label">내 단어장에 이미 있는 단어</p>');
+                  if (Array.isArray(res.existingItem.synonyms) && res.existingItem.synonyms.length > 0) exObj.synonyms = res.existingItem.synonyms;
+                  parts.push(buildSearchWordCardHtml(exObj, { showIdInBadge: true, searchQuery: q }));
+                }
+              }
+
+              var isLegacyResponse = !Array.isArray(res.candidates) && Boolean(res.item);
+              if (isLegacyResponse) {
+                parts.push(
+                  '<div class="card search-loading-card" style="text-align:left;border-color:rgba(245,158,11,0.55);background:rgba(245,158,11,0.08)">' +
+                    '<strong style="display:block;margin-bottom:4px">구버전 Code.gs 응답이 감지되었어요</strong>' +
+                    '다건 후보 검색을 사용하려면 최신 <code>Code.gs</code>를 Apps Script에 붙여넣고 <b>새 버전으로 재배포</b>해 주세요.' +
+                  '</div>'
+                );
+                var legId = String(res.item.id || "").trim();
+                var legObj = isCustomWord(legId) ? registerCustomWordObj(res.item) : (WORD_BY_ID[legId] || null);
+                if (legObj) {
+                  parts.push(buildSearchWordCardHtml(legObj, { showIdInBadge: true }));
+                }
+                listEl.innerHTML = parts.join("");
+                return;
+              }
+
+              var cands = Array.isArray(res.candidates) ? res.candidates : [];
+              lastExternalCandidates = cands;
+              if (cands.length > 0) {
+                parts.push('<p class="search-section-label">외부 사전 후보 ' + cands.length + '건 — 원하는 뜻을 골라 등록하세요</p>');
+                for (var i = 0; i < cands.length; i++) {
+                  parts.push(buildCandidateCardHtml(cands[i], i));
+                }
+                if (cands.length === 1 && res.debug && res.debug.fallbackUsed) {
+                  parts.push(
+                    '<p class="brand-sub" style="margin:2px 4px 0;font-size:11.5px;opacity:.75">' +
+                      '사전 API 응답 없음(dict:' + escapeHtml(res.debug.dictApiCode || 0) + ', wiki:' + escapeHtml(res.debug.wikiCode || 0) + ') → 자동번역 1건만 표시했어요.' +
+                    '</p>'
+                  );
+                }
+              } else if (parts.length === 0) {
+                parts.push('<div class="card search-loading-card">외부 사전에서 뜻을 찾지 못했어요.</div>');
+              }
+              listEl.innerHTML = parts.join("");
+            })
+            .withFailureHandler(function (err) {
+              var rawErr = (err && err.message) ? String(err.message) : String(err || "");
+              var shortCode = "";
+              if (/is not a function|Script function not found/i.test(rawErr)) {
+                shortCode = "Code.gs 재배포 필요";
+              } else if (/authorization|permission|권한|consent|not authorized/i.test(rawErr)) {
+                shortCode = "Apps Script 권한 승인 필요";
+              } else if (/timeout|timed out|exceeded maximum execution/i.test(rawErr)) {
+                shortCode = "응답 시간 초과";
+              } else if (rawErr) {
+                shortCode = rawErr.replace(/\s+/g, " ").trim().slice(0, 240);
+              }
+              listEl.innerHTML =
+                '<div class="card search-loading-card">외부 사전 호출 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.' +
+                (shortCode ? '<div style="margin-top:6px;font-size:12px;opacity:.78;word-break:break-word;overflow-wrap:anywhere;">(' + escapeHtml(shortCode) + ')</div>' : '') +
+                '</div>';
+            })
+            .searchExternalWord(q);
+        } catch (err) {
+          var catchMsg = (err && err.message) ? String(err.message) : String(err || "");
+          var catchClean = catchMsg ? catchMsg.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+          var runObj = window.google && window.google.script && window.google.script.run;
+          var hasInit = Boolean(runObj && typeof runObj.getInitialState === "function");
+          var hasExt = Boolean(runObj && typeof runObj.searchExternalWord === "function");
+          var diagHint = (hasInit && !hasExt)
+            ? " [진단: getInitialState=OK, searchExternalWord=없음 → 현재 열린 URL이 구버전 배포]"
+            : "";
+          listEl.innerHTML =
+            '<div class="card search-loading-card">외부 사전 호출 중 오류가 발생했어요.' +
+            (catchClean ? '<div style="margin-top:6px;font-size:12px;opacity:.78;word-break:break-word;overflow-wrap:anywhere;">(' + escapeHtml(catchClean) + escapeHtml(diagHint) + ')</div>' : '') +
+            '</div>';
+        }
+      }
+
+      function runWordSearch(rawQuery, opts) {
+        opts = opts || {};
+        var q = String(rawQuery || "").trim();
+        var listEl = $("searchResultList");
+        if (!listEl) return;
+        if (!q) {
+          renderSearchScreen();
+          return;
+        }
+        if (!opts.skipExternal) addSearchHistory(q);
+        renderSearchHistoryChips();
+
+        var results = searchLocalWords(q);
+        if (results.length === 0) {
+          if (!opts.skipExternal && hasGasBackend()) {
+            triggerExternalWordSearch(q);
+          } else {
+            listEl.innerHTML =
+              '<div class="card empty-state">' +
+                '<p class="brand-sub" style="margin:0 0 10px">로컬 3,000단어에서 <strong>' + escapeHtml(q) + '</strong>을(를) 찾지 못했어요.</p>' +
+                '<button type="button" class="search-ext-cta btn-press" data-search-external="' + escapeHtml(q) + '">🌐 외부 사전에서 찾기</button>' +
+              '</div>';
+          }
+          return;
+        }
+
+        // Read-only: NEVER auto-register on search! User explicitly clicks "+ 복습 등록".
+        var shown = results.slice(0, 20);
+        listEl.innerHTML =
+          '<p class="search-section-label">검색 결과 ' + results.length + '건' + (results.length > 20 ? ' (상위 20개 표시)' : '') + '</p>' +
+          shown.map(function (w) { return buildSearchWordCardHtml(w, { showIdInBadge: true, searchQuery: q }); }).join("") +
+          '<button type="button" class="search-ext-cta btn-press" data-search-external="' + escapeHtml(q) + '">🌐 외부 사전에서 &lsquo;' + escapeHtml(q) + '&rsquo; 다른 뜻 찾기</button>';
+      }
+
+      var _homeSearchBtn = $("homeSearchBtn");
+      if (_homeSearchBtn) _homeSearchBtn.addEventListener("click", function () { showScreen("search"); });
+      var _searchBackBtn = $("searchBackHomeBtn");
+      if (_searchBackBtn) _searchBackBtn.addEventListener("click", function () { showScreen("home"); });
+      var _searchInput = $("searchWordInput");
+      var _searchClearBtn = $("searchClearBtn");
+      var _searchSubmitBtn = $("searchSubmitBtn");
+      if (_searchInput) {
+        _searchInput.addEventListener("input", function () {
+          if (_searchClearBtn) _searchClearBtn.classList.toggle("hidden", !String(_searchInput.value || "").trim());
+        });
+        _searchInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            runWordSearch(_searchInput.value);
+          }
+        });
+      }
+      if (_searchClearBtn) {
+        _searchClearBtn.addEventListener("click", function () {
+          if (_searchInput) { _searchInput.value = ""; _searchInput.focus(); }
+          renderSearchScreen();
+        });
+      }
+      if (_searchSubmitBtn) {
+        _searchSubmitBtn.addEventListener("click", function () {
+          runWordSearch(_searchInput ? _searchInput.value : "");
+        });
+      }
+      var _screenSearchEl = $("screenSearch");
+      if (_screenSearchEl) {
+        _screenSearchEl.addEventListener("click", function (e) {
+          var target = e.target;
+          if (!target || !target.closest) return;
+          var sugBtn = target.closest("[data-suggest-word]");
+          if (sugBtn) {
+            var sw = sugBtn.getAttribute("data-suggest-word") || "";
+            if (_searchInput) _searchInput.value = sw;
+            if (_searchClearBtn) _searchClearBtn.classList.toggle("hidden", !sw);
+            runWordSearch(sw);
+            return;
+          }
+          var clearHistBtn = target.closest("[data-clear-search-history]");
+          if (clearHistBtn) {
+            clearSearchHistory();
+            return;
+          }
+          var histBtn = target.closest("[data-search-history]");
+          if (histBtn) {
+            var hq = histBtn.getAttribute("data-search-history") || "";
+            if (_searchInput) _searchInput.value = hq;
+            if (_searchClearBtn) _searchClearBtn.classList.toggle("hidden", !hq);
+            runWordSearch(hq);
+            return;
+          }
+          var addBtn = target.closest("[data-search-add]");
+          if (addBtn) {
+            var wid = addBtn.getAttribute("data-search-add");
+            registerWordToReview(wid, { syncSheet: true });
+            if (typeof showToast === "function") showToast("✓ 복습 목록에 추가했어요!");
+            if (_searchInput && String(_searchInput.value || "").trim()) {
+              runWordSearch(_searchInput.value, { skipExternal: true });
+            } else {
+              renderSearchScreen();
+            }
+            return;
+          }
+          var remBtn = target.closest("[data-search-remove]");
+          if (remBtn) {
+            var remId = remBtn.getAttribute("data-search-remove");
+            var wasCandidate = Boolean(remBtn.closest("[data-candidate-card]"));
+            unregisterWordFromReview(remId);
+            if (wasCandidate) {
+              var cardEl = remBtn.closest("[data-candidate-card]");
+              var cIdx = cardEl ? cardEl.getAttribute("data-candidate-card") : "";
+              var backBtn = document.createElement("button");
+              backBtn.type = "button";
+              backBtn.className = "search-add-btn btn-press";
+              backBtn.setAttribute("data-save-candidate", cIdx);
+              backBtn.textContent = "+ 복습 등록";
+              if (remBtn.parentNode) remBtn.parentNode.replaceChild(backBtn, remBtn);
+            } else if (_searchInput && String(_searchInput.value || "").trim()) {
+              runWordSearch(_searchInput.value, { skipExternal: true });
+            } else {
+              renderSearchScreen();
+            }
+            return;
+          }
+          var saveCandBtn = target.closest("[data-save-candidate]");
+          if (saveCandBtn) {
+            var sIdx = Number(saveCandBtn.getAttribute("data-save-candidate"));
+            if (!isNaN(sIdx)) saveSelectedCandidate(sIdx, saveCandBtn);
+            return;
+          }
+          var extBtn = target.closest("[data-search-external]");
+          if (extBtn) {
+            triggerExternalWordSearch(extBtn.getAttribute("data-search-external") || "");
+            return;
+          }
+          var spkBtn = target.closest("[data-speak-word]");
+          if (spkBtn && typeof speakWord === "function") {
+            speakWord(spkBtn.getAttribute("data-speak-word"), spkBtn.getAttribute("data-speak-lang") || "en-US");
+          }
+        });
+      }
+
       $("homeOpenLogBtn").addEventListener("click", function () {
         var now = new Date();
         calYear = now.getFullYear();
@@ -8621,6 +10199,19 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
                   }
                 }
                 updateImageCountsUI();
+              }
+
+              // 1.25 Merge live synonym1~3 map from sheet into ALL_WORDS
+              if (res.wordSynonyms && typeof res.wordSynonyms === "object") {
+                appState.wordSynonyms = res.wordSynonyms;
+                applyWordSynonymsMap(res.wordSynonyms);
+              }
+
+              // 1.5 Hydrate custom words (C0001~) from sheet BEFORE merging wordStats/reviewQueue
+              if (Array.isArray(res.customWords) && res.customWords.length > 0) {
+                for (var cw = 0; cw < res.customWords.length; cw++) {
+                  registerCustomWordObj(res.customWords[cw]);
+                }
               }
 
               // 2. Merge wordStats (MASTERED takes priority over stale server UNKNOWN/LEARNING; respect explicit local manualRequeueAt)
