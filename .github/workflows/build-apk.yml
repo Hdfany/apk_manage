@@ -1,4 +1,4 @@
-name: Build SeohoVoca APK v0.903
+name: Build SeohoVoca APK v0.904
 
 on:
   workflow_dispatch:
@@ -45,15 +45,15 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon
 
-      - name: Rename APK to SeohoVoca_v0.903.apk
+      - name: Rename APK to SeohoVoca_v0.904.apk
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk out/SeohoVoca_v0.903.apk
-          ls -lh out/SeohoVoca_v0.903.apk
+          cp app/build/outputs/apk/release/app-release.apk out/SeohoVoca_v0.904.apk
+          ls -lh out/SeohoVoca_v0.904.apk
 
-      - name: Upload SeohoVoca_v0.903.apk artifact
+      - name: Upload SeohoVoca_v0.904.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SeohoVoca-v0.903-APK
-          path: out/SeohoVoca_v0.903.apk
+          name: SeohoVoca-v0.904-APK
+          path: out/SeohoVoca_v0.904.apk
           retention-days: 30

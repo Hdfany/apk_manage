@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 다크 모드 기기 초기 실행 시 번쩍임 방지용 #09090B 매트 블랙 -->
+    <style name="Theme.SeohoVoca" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorPrimaryDark">@color/system_bg_dark</item>
+        <item name="colorAccent">@color/brand_primary</item>
+        <item name="android:windowBackground">@color/system_bg_dark</item>
+        <item name="android:statusBarColor">@color/system_bg_dark</item>
+        <item name="android:navigationBarColor">@color/system_bg_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
