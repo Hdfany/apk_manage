@@ -5953,7 +5953,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .cal-cell.task-cell { min-height:52px; justify-content:flex-start; padding-top:6px; background:var(--surface); border-color:var(--line); color:var(--ink); cursor:pointer; }
     .cal-cell.task-cell.math-week { border-color:#FDBA74; }
     .cal-cell.task-cell.future { opacity:.55; cursor:pointer; }
-    .task-cat-dots { display:flex; justify-content:center; gap:3px; min-height:8px; margin-top:2px; }
+    .task-cat-dots { display:flex; justify-content:center; align-items:center; gap:3px; min-height:11px; margin-top:2px; }
     .task-cat-dot { width:8px; height:8px; border-radius:999px; background:#CBD5E1; opacity:.45; }
     .task-cat-dot.on { opacity:1; }
     .task-cat-dot.on.green { background:#22C55E; } .task-cat-dot.on.blue { background:#3B82F6; }
@@ -11149,16 +11149,23 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             var mwCell = mathWeekRange(calSelectedDate);
             if (key >= mwCell.start && key <= mwCell.end) cls += " math-week";
             if (isFuture) cls += " future";
-            var cats = [
-              ["green", realSatisfied(key)],
-              ["blue", englishTaskDone(key)],
+            var realDoneCell = realSatisfied(key);
+            var englishDoneCell = englishTaskDone(key);
+            var bothDailyDone = realDoneCell && englishDoneCell;
+            var cats = bothDailyDone ? [
+              ["orange", mathAnyOn(key)],
+              ["yellow", languageAnyOn(key)]
+            ] : [
+              ["green", realDoneCell],
+              ["blue", englishDoneCell],
               ["orange", mathAnyOn(key)],
               ["yellow", languageAnyOn(key)]
             ];
-            inner += '<span class="task-cat-dots">' + cats.map(function (c) {
-              return '<span class="task-cat-dot ' + c[0] + (c[1] ? ' on' : '') + '"></span>';
-            }).join("") + '</span>';
-            inner += '<span class="task-cal-star">' + ((cats[0][1] && cats[1][1]) ? "★" : "") + '</span>';
+            inner += '<span class="task-cat-dots">'
+              + (bothDailyDone ? '<span class="task-cal-star" aria-label="리얼과 영어 완료">★</span>' : '')
+              + cats.map(function (c) {
+                return '<span class="task-cat-dot ' + c[0] + (c[1] ? ' on' : '') + '"></span>';
+              }).join("") + '</span>';
             if (isToday) cls += " today";
             if (isSelected) cls += " selected";
             cells.push('<button type="button" class="' + cls + '" data-cal-date="' + key + '">' + inner + '</button>');
