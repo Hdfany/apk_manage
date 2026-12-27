@@ -5955,7 +5955,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .task-streak-flame svg { width:17px; height:21px; display:block; transform-origin:center bottom; animation:streakFlameFlicker 1.25s ease-in-out infinite; }
     .task-streak-flame b { position:absolute; top:60%; left:50%; transform:translate(-50%,-50%); color:#fff; font-size:8.5px; font-weight:900; line-height:1; text-shadow:0 1px 2px rgba(127,29,29,.95); font-variant-numeric:tabular-nums; }
     .cal-cell.task-cell.math-week { border-color:#FDBA74; }
-    .cal-cell.task-cell.weekly-complete-cell { border-color:#B45309; background:linear-gradient(180deg,rgba(245,158,11,.14),var(--surface)); }
+    .cal-cell.task-cell.weekly-complete-cell { border:1.5px solid transparent; background:linear-gradient(180deg,rgba(245,158,11,.14),var(--surface)) padding-box, linear-gradient(100deg,#64748B,#E2E8F0,#FFFFFF,#94A3B8,#64748B) border-box; background-size:100% 100%, 220% 100%; animation:taskRibbonShimmer 2.4s linear infinite; }
     @keyframes taskRibbonShimmer { 0% { background-position:-200% 0; } 100% { background-position:200% 0; } }
     .task-week-ribbon { grid-column:1 / -1; display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 8px; border-radius:999px; background:linear-gradient(100deg,#92400E,#F59E0B,#FDE68A,#F59E0B,#92400E); background-size:200% 100%; animation:taskRibbonShimmer 2.6s linear infinite; color:#451A03; font-size:12px; font-weight:950; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .cal-cell.task-cell.future { opacity:.55; cursor:pointer; }
