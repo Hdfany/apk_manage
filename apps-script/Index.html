@@ -12450,7 +12450,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           window.google.script.run;
       }
 
-      var __SYNC_VER__ = "v0931";
+      var __SYNC_VER__ = "v0932";
       function setSyncStatus(kind, label, detail) {
         var el = $("syncBadge");
         if (el) {
@@ -12893,6 +12893,13 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         });
       };
 
+      window._carQuizDataByEnv = window._carQuizDataByEnv || {};
+      window._carQuizFetchAttemptedForEnv = window._carQuizFetchAttemptedForEnv || {};
+      try {
+        window.__VOCAB_ENV__ = (localStorage.getItem("seoho_vocab_env") === "test") ? "test" : (window.__VOCAB_ENV__ || "prod");
+      } catch (envErr) {
+        window.__VOCAB_ENV__ = window.__VOCAB_ENV__ || "prod";
+      }
       var INITIAL_MODE = resolveInitialMode();
       var adminSheetLink = $("adminSheetLink");
       if (adminSheetLink) adminSheetLink.href = resolveSheetUrl();
@@ -13047,12 +13054,16 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         return "seoho_vocab_car_quiz_done_" + String(dateKey || getTodayStr()) + "_" + String(env || getActiveCarQuizEnv());
       }
 
+      function getCarQuizDailyLimit() {
+        return (typeof CAR_QUIZ_DAILY_LIMIT === "number" && CAR_QUIZ_DAILY_LIMIT > 0) ? CAR_QUIZ_DAILY_LIMIT : 3;
+      }
+
       function getCarQuizDoneToday() {
         try {
           var raw = localStorage.getItem(getCarQuizDoneKey(getTodayStr(), getActiveCarQuizEnv()));
           var n = parseInt(raw, 10);
           if (isNaN(n) || n < 0) return 0;
-          return Math.min(CAR_QUIZ_DAILY_LIMIT, n);
+          return Math.min(getCarQuizDailyLimit(), n);
         } catch (e) {
           return 0;
         }
@@ -13060,18 +13071,18 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
 
       function setCarQuizDoneToday(n) {
         try {
-          var clamped = Math.max(0, Math.min(CAR_QUIZ_DAILY_LIMIT, parseInt(n, 10) || 0));
+          var clamped = Math.max(0, Math.min(getCarQuizDailyLimit(), parseInt(n, 10) || 0));
           localStorage.setItem(getCarQuizDoneKey(getTodayStr(), getActiveCarQuizEnv()), String(clamped));
         } catch (e) {}
       }
 
       function getCarQuizRemainingToday() {
-        return Math.max(0, CAR_QUIZ_DAILY_LIMIT - getCarQuizDoneToday());
+        return Math.max(0, getCarQuizDailyLimit() - getCarQuizDoneToday());
       }
 
       function getLoadedCarQuizData() {
         var env = getActiveCarQuizEnv();
-        var data = window._carQuizDataByEnv[env];
+        var data = (window._carQuizDataByEnv || {})[env];
         if (!data || !Array.isArray(data.models) || !Array.isArray(data.images)) {
           return { models: [], images: [] };
         }
@@ -13084,6 +13095,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       }
 
       function fetchCarQuizData(force, attempt) {
+        window._carQuizDataByEnv = window._carQuizDataByEnv || {};
+        window._carQuizFetchAttemptedForEnv = window._carQuizFetchAttemptedForEnv || {};
         var env = getActiveCarQuizEnv();
         attempt = attempt || 0;
         if (!force && attempt === 0 && window._carQuizFetchAttemptedForEnv[env]) return;
