@@ -5951,7 +5951,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .log-mode-switch button { appearance:none; border:0; border-radius:11px; padding:10px 4px; background:transparent; color:var(--muted); font-family:inherit; font-size:14px; font-weight:950; cursor:pointer; }
     .log-mode-switch button.active { background:#2563EB; color:#fff; box-shadow:0 2px 8px rgba(37,99,235,.25); }
     .cal-cell.task-cell { position:relative; min-height:52px; justify-content:flex-start; padding-top:6px; background:var(--surface); border-color:var(--line); color:var(--ink); cursor:pointer; }
-    .task-streak-flame { position:absolute; top:-8px; left:-8px; z-index:5; width:17px; height:21px; display:inline-flex; align-items:center; justify-content:center; pointer-events:none; }
+    .task-streak-flame { position:absolute; top:-8px; left:-5px; z-index:5; width:17px; height:21px; display:inline-flex; align-items:center; justify-content:center; pointer-events:none; }
     .task-streak-flame svg { width:17px; height:21px; display:block; transform-origin:center bottom; animation:streakFlameFlicker 1.25s ease-in-out infinite; }
     .task-streak-flame b { position:absolute; top:60%; left:50%; transform:translate(-50%,-50%); color:#fff; font-size:8.5px; font-weight:900; line-height:1; text-shadow:0 1px 2px rgba(127,29,29,.95); font-variant-numeric:tabular-nums; }
     .cal-cell.task-cell.math-week { border-color:#FDBA74; }
@@ -11246,13 +11246,14 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             var realDoneCell = realSatisfied(key);
             var englishDoneCell = englishTaskDone(key);
             var bothDailyDone = realDoneCell && englishDoneCell;
+            var mathDotOn = mathAnyOn(key) || mathWeeklyCompleteFor(key);
             var cats = bothDailyDone ? [
-              ["orange", mathAnyOn(key)],
+              ["orange", mathDotOn],
               ["yellow", languageAnyOn(key)]
             ] : [
               ["green", realDoneCell],
               ["blue", englishDoneCell],
-              ["orange", mathAnyOn(key)],
+              ["orange", mathDotOn],
               ["yellow", languageAnyOn(key)]
             ];
             var taskStreak = isFuture ? 0 : taskStreakEnding(key);
