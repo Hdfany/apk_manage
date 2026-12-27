@@ -5950,7 +5950,10 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .log-mode-switch { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border:1px solid var(--line); border-radius:15px; background:var(--surface); margin-top:13px; }
     .log-mode-switch button { appearance:none; border:0; border-radius:11px; padding:10px 4px; background:transparent; color:var(--muted); font-family:inherit; font-size:14px; font-weight:950; cursor:pointer; }
     .log-mode-switch button.active { background:#2563EB; color:#fff; box-shadow:0 2px 8px rgba(37,99,235,.25); }
-    .cal-cell.task-cell { min-height:52px; justify-content:flex-start; padding-top:6px; background:var(--surface); border-color:var(--line); color:var(--ink); cursor:pointer; }
+    .cal-cell.task-cell { position:relative; min-height:52px; justify-content:flex-start; padding-top:6px; background:var(--surface); border-color:var(--line); color:var(--ink); cursor:pointer; }
+    .task-streak-flame { position:absolute; top:2px; left:2px; width:17px; height:21px; display:inline-flex; align-items:center; justify-content:center; pointer-events:none; }
+    .task-streak-flame svg { width:17px; height:21px; display:block; transform-origin:center bottom; animation:streakFlameFlicker 1.25s ease-in-out infinite; }
+    .task-streak-flame b { position:absolute; top:60%; left:50%; transform:translate(-50%,-50%); color:#fff; font-size:8.5px; font-weight:900; line-height:1; text-shadow:0 1px 2px rgba(127,29,29,.95); font-variant-numeric:tabular-nums; }
     .cal-cell.task-cell.math-week { border-color:#FDBA74; }
     .cal-cell.task-cell.future { opacity:.55; cursor:pointer; }
     .task-cat-dots { display:flex; justify-content:center; align-items:center; gap:3px; min-height:11px; margin-top:2px; }
@@ -10956,6 +10959,31 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         return total;
       }
 
+      var TASK_MATH_FIELDS = ["math_prism", "math_kma", "math_sen", "math_didimdol", "math_preview"];
+      function mathWeeklyCompleteFor(dateKey) {
+        var range = mathWeekRange(dateKey);
+        return TASK_MATH_FIELDS.every(function (field) { return taskDatesInRange(field, range).length > 0; });
+      }
+      function dailyRequiredComplete(dateKey) {
+        return realSatisfied(dateKey) && englishTaskDone(dateKey)
+          && (mathAnyOn(dateKey) || mathWeeklyCompleteFor(dateKey));
+      }
+      function taskStreakEnding(dateKey) {
+        var streak = 0;
+        var k = dateKey;
+        while (streak < 366 && dailyRequiredComplete(k)) {
+          streak += 1;
+          k = addDaysKey(k, -1);
+        }
+        return streak;
+      }
+      function taskStreakFlameHtml(streak) {
+        return '<span class="task-streak-flame" aria-label="오늘 필수 ' + streak + '일 연속 완료">'
+          + '<svg viewBox="0 0 40 48" aria-hidden="true"><defs><linearGradient id="taskStreakFlameGrad" x1="0%" y1="100%" x2="50%" y2="0%"><stop offset="0%" stop-color="#DC2626"/><stop offset="55%" stop-color="#F97316"/><stop offset="100%" stop-color="#FACC15"/></linearGradient></defs>'
+          + '<path d="M20 2C19 9 14 13 11 18C9 15 9 12 10 9C5 14 2 21 3 28C4 38 11 45 20 45C29 45 36 38 37 28C38 20 33 13 27 8C27 12 26 15 24 17C24 11 23 6 20 2Z" fill="url(#taskStreakFlameGrad)" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/></svg>'
+          + '<b>' + streak + '</b></span>';
+      }
+
       function pushTaskDay(dateKey) {
         var run = window.google && window.google.script && window.google.script.run;
         if (!run || typeof run.saveTaskLog !== "function") {
@@ -11058,18 +11086,18 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var dailyRemaining = [];
         if (!realOk) dailyRemaining.push('<span class="c-real">리얼</span>');
         if (!engOk) dailyRemaining.push('<span class="c-english">영어</span>');
-        if (!mathTodayOk) dailyRemaining.push('<span class="c-math">수학 1개</span>');
+        if (!mathTodayOk) dailyRemaining.push('<span class="c-math">수학</span>');
         var weeklyRemaining = [];
         var mathRemainingNames = mathItems.filter(function (item) {
           return taskDatesInRange(item[0], mw).length === 0;
         }).map(function (item) { return item[1]; });
-        if (mathRemainingNames.length) weeklyRemaining.push('<span class="c-math">수학 ' + mathRemainingNames.join(", ") + '</span>');
+        if (mathRemainingNames.length) weeklyRemaining.push('<span class="c-math">수학</span>');
         var diaryRemaining = Math.max(0, 2 - taskCountInRange("language_diary", lw));
         var readingRemaining = Math.max(0, 1 - taskCountInRange("language_reading", lw));
         var languageRemaining = [];
         if (diaryRemaining) languageRemaining.push("일기 " + diaryRemaining + "회");
         if (readingRemaining) languageRemaining.push("독서록 " + readingRemaining + "회");
-        if (languageRemaining.length) weeklyRemaining.push('<span class="c-language">언어 ' + languageRemaining.join(", ") + '</span>');
+        if (languageRemaining.length) weeklyRemaining.push('<span class="c-language">언어</span>');
         var summaryHtml = '<div class="task-summary"><span class="task-summary-title">아직 안 한 것</span>'
           + '<span class="task-summary-line"><b>매일</b> · ' + (dailyRemaining.length ? dailyRemaining.join(", ") : "다 했어요") + '</span>'
           + '<span class="task-summary-line"><b>주간</b> · ' + (weeklyRemaining.length ? weeklyRemaining.join(" · ") : "다 했어요") + '</span></div>';
@@ -11203,6 +11231,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               ["orange", mathAnyOn(key)],
               ["yellow", languageAnyOn(key)]
             ];
+            var taskStreak = isFuture ? 0 : taskStreakEnding(key);
+            if (taskStreak > 0) inner = taskStreakFlameHtml(taskStreak) + inner;
             inner += '<span class="task-cat-dots">'
               + (bothDailyDone ? '<span class="task-cal-star" aria-label="리얼과 영어 완료">★</span>' : '')
               + cats.map(function (c) {
