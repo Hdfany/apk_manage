@@ -13083,28 +13083,37 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         return data.models.length > 0 && data.images.length > 0;
       }
 
-      function fetchCarQuizData(force) {
+      function fetchCarQuizData(force, attempt) {
         var env = getActiveCarQuizEnv();
-        if (!force && window._carQuizFetchAttemptedForEnv[env]) return;
+        attempt = attempt || 0;
+        if (!force && attempt === 0 && window._carQuizFetchAttemptedForEnv[env]) return;
         if (!hasGasBackend()) return;
         window._carQuizFetchAttemptedForEnv[env] = true;
+        var retryCarFetch = function () {
+          if (attempt >= 4) {
+            window._carQuizDataByEnv[env] = { models: [], images: [] };
+            if (typeof updateTodayGoalStatusUI === "function") updateTodayGoalStatusUI();
+            return;
+          }
+          var delay = [3000, 6000, 10000, 15000][attempt];
+          setTimeout(function () { fetchCarQuizData(true, attempt + 1); }, delay);
+        };
         try {
           window.google.script.run
             .withSuccessHandler(function (res) {
-              if (res && res.ok && Array.isArray(res.models) && Array.isArray(res.images)) {
+              if (res && res.ok && Array.isArray(res.models) && Array.isArray(res.images) && res.images.length > 0) {
                 window._carQuizDataByEnv[env] = { models: res.models, images: res.images };
+                if (typeof updateTodayGoalStatusUI === "function") updateTodayGoalStatusUI();
               } else {
-                window._carQuizDataByEnv[env] = { models: [], images: [] };
+                retryCarFetch();
               }
-              if (typeof updateTodayGoalStatusUI === "function") updateTodayGoalStatusUI();
             })
             .withFailureHandler(function () {
-              window._carQuizDataByEnv[env] = { models: [], images: [] };
-              if (typeof updateTodayGoalStatusUI === "function") updateTodayGoalStatusUI();
+              retryCarFetch();
             })
             .getCarQuizData(env);
         } catch (e) {
-          window._carQuizDataByEnv[env] = { models: [], images: [] };
+          retryCarFetch();
         }
       }
 
