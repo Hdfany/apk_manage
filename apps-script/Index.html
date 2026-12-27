@@ -13136,20 +13136,162 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           .replace(/[\s\-_.,·/()]+/g, "");
       }
 
+      function getCarBrandAliases(model) {
+        var byBrand = {
+          "ferrari": ["페라리", "Ferrari"],
+          "lamborghini": ["람보르기니", "람보", "Lamborghini"],
+          "porsche": ["포르쉐", "Porsche"],
+          "mclaren": ["맥라렌", "매클라렌", "McLaren"],
+          "rollsroyce": ["롤스로이스", "롤스", "RollsRoyce"],
+          "bentley": ["벤틀리", "Bentley"],
+          "mercedesbenz": ["메르세데스벤츠", "벤츠", "메르세데스", "MercedesBenz", "Mercedes", "Benz"],
+          "audi": ["아우디", "Audi"],
+          "bmw": ["BMW", "비엠더블유", "비엠"],
+          "hyundai": ["현대", "Hyundai"],
+          "kia": ["기아", "Kia"],
+          "genesis": ["제네시스", "Genesis"],
+          "tesla": ["테슬라", "Tesla"],
+          "cadillac": ["캐딜락", "Cadillac"],
+          "landrover": ["랜드로버", "LandRover"]
+        };
+        var key = normalizeCarAnswer(model && model.brand_en);
+        var aliases = byBrand[key] ? byBrand[key].slice() : [];
+        if (model && model.brand_ko) aliases.push(model.brand_ko);
+        if (model && model.brand_en) aliases.push(model.brand_en);
+        return aliases;
+      }
+
+      function getCarModelAliases(model) {
+        var aliases = [];
+        var add = function (v) {
+          if (v && aliases.indexOf(v) === -1) aliases.push(v);
+        };
+        if (!model) return aliases;
+        add(model.model_ko);
+        add(model.model_en);
+
+        var specific = {
+          "CAR0002": ["테스타로사", "테스타롯사", "849테스타롯사"],
+          "CAR0003": ["테스타로사 스파이더", "테스타롯사 스파이더"],
+          "CAR0004": ["칠린드리", "12실린드리", "실린드리"],
+          "CAR0005": ["칠린드리 스파이더", "12실린드리 스파이더"],
+          "CAR0008": ["푸로상게"],
+          "CAR0010": ["296 스페셜레", "스페치알레"],
+          "CAR0011": ["레브엘토"],
+          "CAR0014": ["우루스 퍼포만테"],
+          "CAR0015": ["911 까레라", "911카레라"],
+          "CAR0019": ["테이칸"],
+          "CAR0021": ["카이옌"],
+          "CAR0022": ["카이옌 쿠페"],
+          "CAR0023": ["카이옌 일렉트릭"],
+          "CAR0026": ["아르투라"],
+          "CAR0028": ["판텀"],
+          "CAR0030": ["쿨리넌"],
+          "CAR0031": ["스펙트레"],
+          "CAR0035": ["벤타이가"],
+          "CAR0037": ["CLA EQ", "CLA 일렉트릭", "CLA 전기차"],
+          "CAR0038": ["씨클래스", "C클래스"],
+          "CAR0039": ["이클래스", "E클래스"],
+          "CAR0040": ["에스클래스", "S클래스"],
+          "CAR0048": ["지클래스", "G클래스", "G바겐", "지바겐"],
+          "CAR0052": ["마이바흐 에스클래스"],
+          "CAR0066": ["1시리즈", "원시리즈"],
+          "CAR0068": ["3시리즈", "쓰리시리즈"],
+          "CAR0070": ["5시리즈", "파이브시리즈"],
+          "CAR0071": ["7시리즈", "세븐시리즈"],
+          "CAR0087": ["아반테"],
+          "CAR0088": ["아반테 N"],
+          "CAR0089": ["소나타"],
+          "CAR0090": ["그랜져"],
+          "CAR0091": ["투산"],
+          "CAR0092": ["산타페"],
+          "CAR0093": ["펠리세이드"],
+          "CAR0097": ["넥소"],
+          "CAR0106": ["소렌토"],
+          "CAR0117": ["G80 일렉트리파이드", "G80 전기차"],
+          "CAR0123": ["GV70 일렉트리파이드", "GV70 전기차"],
+          "CAR0127": ["모델쓰리"],
+          "CAR0128": ["모델와이"],
+          "CAR0133": ["옵티크"],
+          "CAR0134": ["리리크"],
+          "CAR0135": ["비스티크"],
+          "CAR0138": ["셀레스티크"],
+          "CAR0141": ["벨라"],
+          "CAR0142": ["이보크", "에보크", "레인지로버 에보크"]
+        };
+        (specific[model.car_id] || []).forEach(add);
+
+        // Korean readings for alphanumeric model names, e.g. EV6 -> 이브이6/이브이식스,
+        // GV80 -> 지브이80, CLA -> 씨엘에이, iX3 -> 아이엑스3/아이엑스쓰리.
+        var letterKo = {a:"에이",b:"비",c:"씨",d:"디",e:"이",f:"에프",g:"지",h:"에이치",i:"아이",j:"제이",k:"케이",l:"엘",m:"엠",n:"엔",o:"오",p:"피",q:"큐",r:"알",s:"에스",t:"티",u:"유",v:"브이",w:"더블유",x:"엑스",y:"와이",z:"제트"};
+        var digitKo = {"0":"공","1":"원","2":"투","3":"쓰리","4":"포","5":"파이브","6":"식스","7":"세븐","8":"에이트","9":"나인"};
+        [model.model_ko, model.model_en].forEach(function (name) {
+          var raw = String(name || "");
+          var tokens = raw.match(/[A-Za-z]+[0-9]*|[0-9]+[A-Za-z]*/g) || [];
+          tokens.forEach(function (token) {
+            var m = token.match(/^([A-Za-z]+)([0-9]*)$/);
+            if (!m) return;
+            var letters = m[1].toLowerCase().split("").map(function (ch) { return letterKo[ch] || ch; }).join("");
+            if (m[2]) {
+              add(raw.replace(token, letters + m[2]));
+              if (m[2].length === 1) add(raw.replace(token, letters + digitKo[m[2]]));
+            } else if (m[1].length <= 3) {
+              add(raw.replace(token, letters));
+            }
+          });
+        });
+        return aliases;
+      }
+
+      function carAnswerEditDistance(a, b) {
+        var prev = [];
+        var curr = [];
+        var i, j;
+        for (j = 0; j <= b.length; j++) prev[j] = j;
+        for (i = 1; i <= a.length; i++) {
+          curr[0] = i;
+          for (j = 1; j <= b.length; j++) {
+            var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+            curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+          }
+          var tmp = prev; prev = curr; curr = tmp;
+        }
+        return prev[b.length];
+      }
+
+      function isCarTypoMatch(input, candidate) {
+        if (input === candidate) return true;
+        // A different number is a different model (아이오닉5 vs 6, EV6 vs EV9), never a typo.
+        var inputDigits = input.replace(/[^0-9]/g, "");
+        var candidateDigits = candidate.replace(/[^0-9]/g, "");
+        if (inputDigits !== candidateDigits) return false;
+        var minLen = Math.min(input.length, candidate.length);
+        if (minLen === 3 && Math.abs(input.length - candidate.length) === 1) {
+          var shorter = input.length < candidate.length ? input : candidate;
+          var longer = input.length < candidate.length ? candidate : input;
+          if (longer.indexOf(shorter) === 0) return true;
+        }
+        if (minLen < 4) return false;
+        var allowed = minLen >= 9 ? 2 : 1;
+        if (Math.abs(input.length - candidate.length) > allowed) return false;
+        if (minLen < 6 && input.charAt(0) !== candidate.charAt(0)) return false;
+        return carAnswerEditDistance(input, candidate) <= allowed;
+      }
+
       function isCarAnswerCorrect(userInput, model) {
         var norm = normalizeCarAnswer(userInput);
         if (!norm || !model) return false;
-        var candidates = [
-          model.model_ko,
-          model.model_en,
-          (model.brand_ko || "") + (model.model_ko || ""),
-          (model.brand_en || "") + (model.model_en || ""),
-          (model.brand_ko || "") + (model.model_en || ""),
-          (model.brand_en || "") + (model.model_ko || "")
-        ];
+        var modelAliases = getCarModelAliases(model);
+        var brandAliases = getCarBrandAliases(model);
+        var candidates = modelAliases.slice();
+        brandAliases.forEach(function (brand) {
+          modelAliases.forEach(function (modelName) {
+            candidates.push(brand + modelName);
+          });
+        });
         for (var i = 0; i < candidates.length; i++) {
           var c = normalizeCarAnswer(candidates[i]);
-          if (c && c === norm) return true;
+          if (c && isCarTypoMatch(norm, c)) return true;
         }
         return false;
       }
