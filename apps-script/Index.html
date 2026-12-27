@@ -6922,6 +6922,13 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       flex-direction: column;
       gap: 10px;
     }
+    .car-answer-guide {
+      margin: 0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted, #64748B);
+    }
     .car-answer-input {
       width: 100%;
       padding: 12px 14px;
@@ -7343,6 +7350,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           </div>
 
           <form id="carAnswerForm" class="car-answer-form" autocomplete="off">
+            <p class="car-answer-guide">제조사+모델명으로 답해요. 모델명만 입력해도 정답이에요!</p>
             <input
               id="carAnswerInput"
               type="text"
@@ -7352,7 +7360,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               autocapitalize="none"
               spellcheck="false"
               enterkeyhint="go"
-              placeholder="자동차 모델명을 입력하세요"
+              placeholder="예: 페라리 아말피 또는 아말피"
               class="car-answer-input"
             />
             <div class="car-btn-row">
@@ -13668,7 +13676,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           var input = $("carAnswerInput");
           var val = input ? String(input.value || "").trim() : "";
           if (!val) {
-            showToast("자동차 모델명을 입력해 주세요.", 2000);
+            showToast("제조사+모델명 또는 모델명만 입력해 주세요.", 2000);
             if (input) input.focus();
             return;
           }
