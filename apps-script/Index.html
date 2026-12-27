@@ -7819,7 +7819,55 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             <span class="cal-legend-item"><span class="task-cat-dot yellow on"></span>언어</span>
             <span class="cal-legend-item"><span style="color:#F59E0B;font-weight:950">★</span> 리얼+영어 완료</span>
           </div>
-          <button type="button" id="taskCarRewardBtn" class="task-car-reward-btn hidden">🏎️ 오늘 과제 완료! 자동차 퀴즈 보상</button>
+          <button id="taskCarRewardBtn" type="button" class="car-reward-btn goal-action-slot btn-press hidden" aria-label="과제 완료 보상 자동차 맞추기">
+            <span class="car-reward-left">
+              <span class="car-reward-icon-wrap" aria-hidden="true">
+                <svg class="car-reward-icon" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="taskCarBodyGrad" x1="6" y1="22" x2="58" y2="34" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#F5D0FE"/>
+                      <stop offset="48%" stop-color="#C084FC"/>
+                      <stop offset="100%" stop-color="#7C3AED"/>
+                    </linearGradient>
+                    <linearGradient id="taskCarCrownGrad" x1="22" y1="4" x2="40" y2="16" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FEF9C3"/>
+                      <stop offset="50%" stop-color="#FBBF24"/>
+                      <stop offset="100%" stop-color="#D97706"/>
+                    </linearGradient>
+                    <linearGradient id="taskCarWindowGrad" x1="22" y1="18" x2="42" y2="25" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#312E81"/>
+                      <stop offset="100%" stop-color="#581C87"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Crown perched cleanly on roof -->
+                  <path d="M23 15L21 7L27.5 11.2L31.5 4.8L35.5 11.2L41.5 7L39.5 15H23Z" fill="url(#taskCarCrownGrad)" stroke="#92400E" stroke-width="1.2" stroke-linejoin="round"/>
+                  <circle cx="21" cy="6.6" r="1.4" fill="#FEF08A"/>
+                  <circle cx="31.5" cy="4.4" r="1.7" fill="#FEF08A"/>
+                  <circle cx="41.5" cy="6.6" r="1.4" fill="#FEF08A"/>
+                  <!-- Sleek side-profile sports car silhouette -->
+                  <path d="M6 31.5C6 29.2 7.2 27.6 9.8 26.8L18.5 24.4L25.5 18.2C27.2 16.7 29.6 16 32.2 16H40.5C43.2 16 45.6 17.1 47.4 19.2L51.5 24L56.5 25.4C58.6 26 59.8 27.4 59.8 29.5V31.5C59.8 32.9 58.7 34 57.3 34H8.5C7.1 34 6 32.9 6 31.5Z" fill="url(#taskCarBodyGrad)" stroke="#FBBF24" stroke-width="1.6" stroke-linejoin="round"/>
+                  <!-- Cabin windows -->
+                  <path d="M21.8 24.2L27.2 19.2C28.3 18.2 29.8 17.7 31.4 17.7H39.8C41.8 17.7 43.6 18.5 44.8 20L48 24.2H21.8Z" fill="url(#taskCarWindowGrad)" stroke="#E9D5FF" stroke-width="0.9"/>
+                  <path d="M34.5 18V24" stroke="#E9D5FF" stroke-width="1"/>
+                  <!-- Gold racing stripe -->
+                  <path d="M10.5 28.8H54.5" stroke="#FDE047" stroke-width="1.6" stroke-linecap="round" opacity="0.95"/>
+                  <!-- Headlight & taillight -->
+                  <ellipse cx="9.2" cy="28.3" rx="2.2" ry="1.2" fill="#FEF08A"/>
+                  <rect x="55.2" y="27.2" width="3.2" height="1.9" rx="0.9" fill="#FB7185"/>
+                  <!-- Rear spoiler -->
+                  <path d="M53.5 23.6L58.5 21.4L59.4 22.8L55.2 24.7" fill="#FDE047" stroke="#B45309" stroke-width="0.8"/>
+                  <!-- Gold alloy wheels -->
+                  <circle cx="19" cy="34" r="5.3" fill="#1E1B4B" stroke="#FBBF24" stroke-width="1.8"/>
+                  <circle cx="19" cy="34" r="2.3" fill="#FDE047"/>
+                  <circle cx="46.5" cy="34" r="5.3" fill="#1E1B4B" stroke="#FBBF24" stroke-width="1.8"/>
+                  <circle cx="46.5" cy="34" r="2.3" fill="#FDE047"/>
+                </svg>
+                <span class="car-reward-spark">✦</span>
+              </span>
+              <span class="car-reward-text">과제 완료 보상 <span class="car-reward-em">자동차</span> 맞추기</span>
+            </span>
+            <span id="taskCarQuizRemainingPill" class="car-reward-pill">남은 3/3</span>
+          </button>
         </div>
 
         <div class="card" id="dayDetailCard">
@@ -11220,6 +11268,9 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var showTaskCarReward = isTaskMode && dailyRequiredComplete(getTodayStr());
         if ($("taskCarRewardBtn")) $("taskCarRewardBtn").classList.toggle("hidden", !showTaskCarReward);
         if (showTaskCarReward && typeof fetchCarQuizData === "function") fetchCarQuizData();
+        if (showTaskCarReward && $("taskCarQuizRemainingPill") && typeof getCarQuizRemainingToday === "function") {
+          $("taskCarQuizRemainingPill").textContent = window.__DEV_FORCE_CAR_QUIZ__ ? "테스트" : ("남은 " + getCarQuizRemainingToday() + "/3");
+        }
         if (isTaskMode) fetchTaskLogs(false);
         var curStreak = computeCurrentStreak();
         var bestStreak = computeLongestStreak();
