@@ -5951,7 +5951,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .log-mode-switch button { appearance:none; border:0; border-radius:11px; padding:10px 4px; background:transparent; color:var(--muted); font-family:inherit; font-size:14px; font-weight:950; cursor:pointer; }
     .log-mode-switch button.active { background:#2563EB; color:#fff; box-shadow:0 2px 8px rgba(37,99,235,.25); }
     .cal-cell.task-cell { position:relative; min-height:52px; justify-content:flex-start; padding-top:6px; background:var(--surface); border-color:var(--line); color:var(--ink); cursor:pointer; }
-    .task-streak-flame { position:absolute; top:2px; left:2px; width:17px; height:21px; display:inline-flex; align-items:center; justify-content:center; pointer-events:none; }
+    .task-streak-flame { position:absolute; top:-8px; left:-8px; z-index:5; width:17px; height:21px; display:inline-flex; align-items:center; justify-content:center; pointer-events:none; }
     .task-streak-flame svg { width:17px; height:21px; display:block; transform-origin:center bottom; animation:streakFlameFlicker 1.25s ease-in-out infinite; }
     .task-streak-flame b { position:absolute; top:60%; left:50%; transform:translate(-50%,-50%); color:#fff; font-size:8.5px; font-weight:900; line-height:1; text-shadow:0 1px 2px rgba(127,29,29,.95); font-variant-numeric:tabular-nums; }
     .cal-cell.task-cell.math-week { border-color:#FDBA74; }
@@ -5988,6 +5988,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .task-item { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 10px; margin-top:7px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); font-family:inherit; cursor:pointer; }
     .task-check { width:27px; height:27px; flex:0 0 27px; border-radius:999px; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:950; color:#fff; background:transparent; }
     .task-item.done .task-check { background:var(--cat); border-color:var(--cat); }
+    .task-item:disabled, .task-countctl button:disabled { opacity:.45; cursor:not-allowed; }
     .task-item.done .task-item-name { text-decoration:line-through; color:var(--muted); }
     .task-item-main { flex:1; min-width:0; }
     .task-item-name { font-size:14px; font-weight:900; }
@@ -11045,6 +11046,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         } catch (e) { taskLogsSyncState = "offline"; }
       }
       function setTaskField(dateKey, field, value) {
+        if (dateKey > getTodayStr()) return; // 미래 날짜 입력 불가
         var day = taskDay(dateKey);
         day[field] = field === "language_diary" ? Math.max(0, Math.min(2, Math.floor(Number(value) || 0))) : Boolean(value);
         taskLogsDirty[dateKey] = true;
@@ -11056,8 +11058,9 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       function taskGroupStyle(color, soft, dark) {
         return 'style="--cat:' + color + ';--cat-soft:' + soft + ';--cat-dark:' + dark + '"';
       }
+      var taskPanelFuture = false;
       function taskItemHtml(field, name, sub, pill, done) {
-        return '<button class="task-item' + (done ? ' done' : '') + '" type="button" data-task-field="' + field + '">'
+        return '<button class="task-item' + (done ? ' done' : '') + '" type="button" data-task-field="' + field + '"' + (taskPanelFuture ? ' disabled' : '') + '>'
           + '<span class="task-check">' + (done ? '✓' : '') + '</span>'
           + '<span class="task-item-main"><span class="task-item-name">' + name + '</span><div class="task-item-sub">' + sub + '</div></span>'
           + '<span class="task-pill">' + pill + '</span></button>';
@@ -11065,6 +11068,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       function renderTaskPanel(dateKey) {
         var card = $("taskPanelCard");
         if (!card) return;
+        taskPanelFuture = dateKey > getTodayStr();
         var day = taskDay(dateKey);
         var realOk = realSatisfied(dateKey);
         var engOk = englishTaskDone(dateKey);
@@ -11161,9 +11165,9 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           html += '<div class="task-item' + (complete ? ' done' : '') + '">'
             + '<span class="task-check">' + (complete ? '✓' : '') + '</span>'
             + '<span class="task-item-main"><span class="task-item-name">' + item[1] + '</span><div class="task-item-sub">' + sub + '</div></span>'
-            + '<span class="task-countctl"><button type="button" data-lang-minus="' + item[0] + '" aria-label="줄이기">−</button>'
+            + '<span class="task-countctl"><button type="button" data-lang-minus="' + item[0] + '" aria-label="줄이기"' + (taskPanelFuture ? ' disabled' : '') + '>−</button>'
             + '<span class="task-count">' + count + ' / ' + item[3] + '</span>'
-            + '<button type="button" data-lang-plus="' + item[0] + '" data-lang-target="' + item[3] + '" aria-label="늘리기">+</button></span></div>';
+            + '<button type="button" data-lang-plus="' + item[0] + '" data-lang-target="' + item[3] + '" aria-label="늘리기"' + (taskPanelFuture ? ' disabled' : '') + '>+</button></span></div>';
         });
         html += '</div>';
         card.innerHTML = html;
@@ -11232,7 +11236,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               ["yellow", languageAnyOn(key)]
             ];
             var taskStreak = isFuture ? 0 : taskStreakEnding(key);
-            if (taskStreak > 0) inner = taskStreakFlameHtml(taskStreak) + inner;
+            if (taskStreak >= 2) inner = taskStreakFlameHtml(taskStreak) + inner;
             inner += '<span class="task-cat-dots">'
               + (bothDailyDone ? '<span class="task-cal-star" aria-label="리얼과 영어 완료">★</span>' : '')
               + cats.map(function (c) {
