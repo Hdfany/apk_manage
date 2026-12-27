@@ -14027,6 +14027,9 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         index: 0,
         hintLevel: 0,
         revealed: false,
+        revealedCorrect: false,
+        revealedSkipped: false,
+        countedIndex: -1,
         natW: 0,
         natH: 0,
         imgFallbackIdx: 0
@@ -14551,6 +14554,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var q = carQuizSession.questions[carQuizSession.index];
         if (!q || carQuizSession.revealed) return;
         carQuizSession.revealed = true;
+        carQuizSession.revealedCorrect = Boolean(isCorrect);
+        carQuizSession.revealedSkipped = Boolean(skipped);
         applyCarQuizTransform();
 
         var badge = $("carPartBadge");
@@ -14562,9 +14567,11 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
 
         // Record completion right away when each question finishes.
         // Developer force-show test play does not consume the daily reward count.
-        if (!window.__DEV_FORCE_CAR_QUIZ__) {
+        if (!window.__DEV_FORCE_CAR_QUIZ__ && carQuizSession.countedIndex !== carQuizSession.index) {
           setCarQuizDoneToday(getCarQuizDoneToday() + 1);
+          carQuizSession.countedIndex = carQuizSession.index;
         }
+        saveCarQuizSession();
 
         var resPanel = $("carResultPanel");
         var statusEl = $("carResultStatus");
@@ -14586,16 +14593,83 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         }
       }
 
+      function carQuizSessionKey() {
+        return "seoho_vocab_car_quiz_session_" + getTodayStr() + "_" + getActiveCarQuizEnv();
+      }
+      function saveCarQuizSession() {
+        try {
+          if (!carQuizSession.questions.length || carQuizSession.index >= carQuizSession.questions.length) {
+            localStorage.removeItem(carQuizSessionKey());
+            return;
+          }
+          localStorage.setItem(carQuizSessionKey(), JSON.stringify({
+            index: carQuizSession.index,
+            revealed: Boolean(carQuizSession.revealed),
+            revealedCorrect: Boolean(carQuizSession.revealedCorrect),
+            revealedSkipped: Boolean(carQuizSession.revealedSkipped),
+            countedIndex: carQuizSession.countedIndex,
+            questions: carQuizSession.questions.map(function (q) {
+              return { car_id: q.model.car_id, image_id: q.image.image_id, partKey: q.partKey };
+            })
+          }));
+        } catch (e) {}
+      }
+      function clearCarQuizSession() {
+        carQuizSession.questions = [];
+        carQuizSession.index = 0;
+        carQuizSession.revealed = false;
+        carQuizSession.countedIndex = -1;
+        try { localStorage.removeItem(carQuizSessionKey()); } catch (e) {}
+      }
+      function restoreCarQuizSession(data) {
+        if (carQuizSession.questions.length && carQuizSession.index < carQuizSession.questions.length) return true;
+        try {
+          var raw = localStorage.getItem(carQuizSessionKey());
+          if (!raw) return false;
+          var saved = JSON.parse(raw);
+          if (!saved || !Array.isArray(saved.questions) || !saved.questions.length) return false;
+          var modelById = {}, imageById = {};
+          data.models.forEach(function (m) { modelById[m.car_id] = m; });
+          data.images.forEach(function (img) { imageById[img.image_id] = img; });
+          var qs = [];
+          for (var i = 0; i < saved.questions.length; i++) {
+            var sq = saved.questions[i];
+            if (!modelById[sq.car_id] || !imageById[sq.image_id]) return false;
+            qs.push({ model: modelById[sq.car_id], image: imageById[sq.image_id], partKey: sq.partKey });
+          }
+          carQuizSession.questions = qs;
+          carQuizSession.index = Math.min(Math.max(0, saved.index || 0), qs.length - 1);
+          carQuizSession.revealed = Boolean(saved.revealed);
+          carQuizSession.revealedCorrect = Boolean(saved.revealedCorrect);
+          carQuizSession.revealedSkipped = Boolean(saved.revealedSkipped);
+          carQuizSession.countedIndex = (typeof saved.countedIndex === "number") ? saved.countedIndex : -1;
+          return true;
+        } catch (e) { return false; }
+      }
+
       function startCarQuiz() {
+        var data = getLoadedCarQuizData();
+        if (!data.models.length || !data.images.length) {
+          showToast("등록된 자동차 퀴즈 데이터가 아직 없어요.", 2600);
+          return;
+        }
+        // 진행 중 세션은 뒤로 갔다 와도 같은 문제·같은 카운트로 이어서 해요.
+        if (restoreCarQuizSession(data)) {
+          var wasRevealed = carQuizSession.revealed;
+          var wasCorrect = carQuizSession.revealedCorrect;
+          var wasSkipped = carQuizSession.revealedSkipped;
+          carQuizSession.active = true;
+          var qScrResume = $("screenQuiz");
+          if (qScrResume) qScrResume.classList.add("is-car-quiz");
+          showScreen("quiz");
+          renderCarQuizQuestion();
+          if (wasRevealed) revealCarQuizResult(wasCorrect, wasSkipped);
+          return;
+        }
         var remaining = window.__DEV_FORCE_CAR_QUIZ__ ? getCarQuizDailyLimit() : getCarQuizRemainingToday();
         if (remaining <= 0) {
           showToast("오늘의 자동차 퀴즈 보상을 모두 완료했어요!", 2600);
           updateTodayGoalStatusUI();
-          return;
-        }
-        var data = getLoadedCarQuizData();
-        if (!data.models.length || !data.images.length) {
-          showToast("등록된 자동차 퀴즈 데이터가 아직 없어요.", 2600);
           return;
         }
         var qs = pickCarQuizQuestions(data.models, data.images, remaining);
@@ -14606,6 +14680,9 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         carQuizSession.active = true;
         carQuizSession.questions = qs;
         carQuizSession.index = 0;
+        carQuizSession.revealed = false;
+        carQuizSession.countedIndex = -1;
+        saveCarQuizSession();
 
         var qScr = $("screenQuiz");
         if (qScr) qScr.classList.add("is-car-quiz");
@@ -14676,9 +14753,12 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       if (carNextBtnEl) {
         carNextBtnEl.addEventListener("click", function () {
           if (carQuizSession.index + 1 >= carQuizSession.questions.length || (!window.__DEV_FORCE_CAR_QUIZ__ && getCarQuizRemainingToday() <= 0)) {
+            clearCarQuizSession();
             exitCarQuiz();
           } else {
             carQuizSession.index += 1;
+            carQuizSession.revealed = false;
+            saveCarQuizSession();
             renderCarQuizQuestion();
           }
         });
