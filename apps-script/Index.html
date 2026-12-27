@@ -13416,29 +13416,66 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var carIds = shuffleArr_(Object.keys(byCar));
         var chosen = [];
         var usedImgIds = {};
+        var usedCarIds = {};
         var limit = Math.max(1, count || CAR_QUIZ_DAILY_LIMIT);
 
-        for (var c = 0; c < carIds.length && chosen.length < limit; c++) {
-          var group = shuffleArr_(byCar[carIds[c]]);
-          var pick = group[0];
-          usedImgIds[pick.image.image_id || pick.image.image_file_id] = true;
-          chosen.push({
-            model: pick.model,
-            image: pick.image,
-            partKey: pick.parts[Math.floor(Math.random() * pick.parts.length)]
+        // Balance front / rear / side evenly. A normal 3-question set is
+        // exactly one headlight, one taillight, and one side question,
+        // in random order, instead of leaving the mix to chance.
+        var categoryParts = {
+          front: ["headlight"],
+          rear: ["taillight"],
+          side: ["side_silhouette", "character_line"]
+        };
+        var categories = [];
+        while (categories.length < limit) {
+          categories = categories.concat(shuffleArr_(["front", "rear", "side"]));
+        }
+        categories = categories.slice(0, limit);
+
+        function partsForCategory(entry, category) {
+          return entry.parts.filter(function (part) {
+            return categoryParts[category].indexOf(part) !== -1;
           });
+        }
+        function pushPick(entry, category) {
+          var parts = category ? partsForCategory(entry, category) : entry.parts;
+          if (!parts.length) return false;
+          usedImgIds[entry.image.image_id || entry.image.image_file_id] = true;
+          usedCarIds[entry.model.car_id] = true;
+          chosen.push({
+            model: entry.model,
+            image: entry.image,
+            partKey: parts[Math.floor(Math.random() * parts.length)]
+          });
+          return true;
+        }
+
+        categories.forEach(function (category) {
+          if (chosen.length >= limit) return;
+          var candidates = [];
+          carIds.forEach(function (carId) {
+            if (usedCarIds[carId]) return;
+            byCar[carId].forEach(function (entry) {
+              if (partsForCategory(entry, category).length) candidates.push(entry);
+            });
+          });
+          candidates = shuffleArr_(candidates);
+          if (candidates.length) pushPick(candidates[0], category);
+        });
+
+        // Fallbacks for incomplete data: keep distinct models first, then any image.
+        for (var c = 0; c < carIds.length && chosen.length < limit; c++) {
+          if (usedCarIds[carIds[c]]) continue;
+          var group = shuffleArr_(byCar[carIds[c]]);
+          if (group.length) pushPick(group[0], null);
         }
         if (chosen.length < limit) {
           var rest = shuffleArr_(validImgs);
           for (var r = 0; r < rest.length && chosen.length < limit; r++) {
             var key = rest[r].image.image_id || rest[r].image.image_file_id;
             if (usedImgIds[key]) continue;
-            usedImgIds[key] = true;
-            chosen.push({
-              model: rest[r].model,
-              image: rest[r].image,
-              partKey: rest[r].parts[Math.floor(Math.random() * rest[r].parts.length)]
-            });
+            pushPick(rest[r], null);
           }
         }
         return chosen;
