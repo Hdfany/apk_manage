@@ -7819,6 +7819,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             <span class="cal-legend-item"><span class="task-cat-dot yellow on"></span>언어</span>
             <span class="cal-legend-item"><span style="color:#F59E0B;font-weight:950">★</span> 리얼+영어 완료</span>
           </div>
+          <button type="button" id="taskCarRewardBtn" class="task-car-reward-btn hidden">🏎️ 오늘 과제 완료! 자동차 퀴즈 보상</button>
         </div>
 
         <div class="card" id="dayDetailCard">
@@ -9631,20 +9632,6 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           }
         }
 
-        if (typeof dailyRequiredComplete === "function" && dailyRequiredComplete(getTodayStr())) {
-          var taskCarBtn = $("homeCarQuizRewardBtn");
-          var taskCarPill = $("homeCarQuizRemainingPill");
-          var taskCarRem = (typeof getCarQuizRemainingToday === "function") ? getCarQuizRemainingToday() : 0;
-          var taskCarAvail = (typeof hasAvailableCarQuiz === "function") ? hasAvailableCarQuiz() : false;
-          if (taskCarBtn && taskCarRem > 0 && taskCarAvail) {
-            taskCarBtn.classList.remove("hidden");
-            if (taskCarPill && !window.__DEV_FORCE_CAR_QUIZ__) taskCarPill.textContent = "남은 " + taskCarRem + "/3";
-          } else if (taskCarRem > 0 && !taskCarAvail && typeof fetchCarQuizData === "function") {
-            window._carQuizFetchAttemptedForEnv = window._carQuizFetchAttemptedForEnv || {};
-            if (!window._carQuizFetchAttemptedForEnv[getActiveCarQuizEnv()]) fetchCarQuizData();
-          }
-        }
-
         var todayBadge = $("navTodayBadge");
         if (todayBadge) {
           var displayCount = (typeof getTodaySolvedIdsReverse === "function") ? getTodaySolvedIdsReverse().length : (log && Array.isArray(log.solvedIds) ? dedupeValidIds(log.solvedIds).length : 0);
@@ -11160,9 +11147,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           + '<i class="green' + (realOk ? ' on' : '') + '"></i>'
           + '<i class="blue' + (engOk ? ' on' : '') + '"></i>'
           + '<i class="orange' + (mathTodayOk ? ' on' : '') + '"></i></div>'
-          + (dateKey === getTodayStr() && score >= 3
-              ? '<button type="button" class="task-car-reward-btn" data-task-car-reward="1">🏎️ 오늘 과제 완료! 자동차 퀴즈 보상</button>'
-              : '');
+;
 
         html += '<div class="task-group" ' + taskGroupStyle("#22C55E", "#F0FDF4", "#15803D") + '>'
           + '<div class="task-group-title"><span>리얼 아카데미<small>LIVE를 하면 나머지는 안 해도 돼요.<br>LIVE를 안 하면 아래 3개 중 1개 이상 해요.</small></span>'
@@ -11232,6 +11217,9 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         if ($("calTaskLegend")) $("calTaskLegend").classList.toggle("hidden", !isTaskMode);
         if ($("dayDetailCard")) $("dayDetailCard").classList.toggle("hidden", isTaskMode);
         if ($("taskPanelCard")) $("taskPanelCard").classList.toggle("hidden", !isTaskMode);
+        var showTaskCarReward = isTaskMode && dailyRequiredComplete(getTodayStr());
+        if ($("taskCarRewardBtn")) $("taskCarRewardBtn").classList.toggle("hidden", !showTaskCarReward);
+        if (showTaskCarReward && typeof fetchCarQuizData === "function") fetchCarQuizData();
         if (isTaskMode) fetchTaskLogs(false);
         var curStreak = computeCurrentStreak();
         var bestStreak = computeLongestStreak();
@@ -12997,8 +12985,6 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         renderLogScreen();
       });
       if ($("taskPanelCard")) $("taskPanelCard").addEventListener("click", function (e) {
-        var rewardBtn = e.target.closest ? e.target.closest("[data-task-car-reward]") : null;
-        if (rewardBtn) { if (typeof startCarQuiz === "function") startCarQuiz(); return; }
         var fieldBtn = e.target.closest ? e.target.closest("[data-task-field]") : null;
         if (fieldBtn) {
           var field = fieldBtn.getAttribute("data-task-field");
@@ -14638,6 +14624,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       // Wire Car Quiz UI events
       var homeCarBtn = $("homeCarQuizRewardBtn");
       if (homeCarBtn) homeCarBtn.addEventListener("click", startCarQuiz);
+      var taskCarBtn = $("taskCarRewardBtn");
+      if (taskCarBtn) taskCarBtn.addEventListener("click", startCarQuiz);
       var carBackBtn = $("carQuizBackBtn");
       if (carBackBtn) carBackBtn.addEventListener("click", exitCarQuiz);
       var carHintBtnEl = $("carHintBtn");
