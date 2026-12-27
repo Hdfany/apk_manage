@@ -10,8 +10,8 @@ android {
         applicationId = "com.seoho.vocab"
         minSdk = 24
         targetSdk = 35
-        versionCode = 904
-        versionName = "0.904"
+        versionCode = 905
+        versionName = "0.905"
     }
 
     signingConfigs {
