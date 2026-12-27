@@ -5954,10 +5954,10 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .cal-cell.task-cell.math-week { border-color:#FDBA74; }
     .cal-cell.task-cell.future { opacity:.55; cursor:pointer; }
     .task-cat-dots { display:flex; justify-content:center; gap:3px; min-height:8px; margin-top:2px; }
-    .task-cat-dot { width:8px; height:8px; border-radius:999px; background:#E2E8F0; opacity:.55; }
+    .task-cat-dot { width:8px; height:8px; border-radius:999px; background:#CBD5E1; opacity:.45; }
     .task-cat-dot.on { opacity:1; }
-    .task-cat-dot.green { background:#22C55E; } .task-cat-dot.blue { background:#3B82F6; }
-    .task-cat-dot.orange { background:#F97316; } .task-cat-dot.yellow { background:#EAB308; }
+    .task-cat-dot.on.green { background:#22C55E; } .task-cat-dot.on.blue { background:#3B82F6; }
+    .task-cat-dot.on.orange { background:#F97316; } .task-cat-dot.on.yellow { background:#EAB308; }
     .task-cal-star { font-size:11px; line-height:1; color:#F59E0B; font-weight:950; min-height:11px; }
     .task-panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
     .task-panel-title { margin:0; font-size:16px; font-weight:950; color:var(--ink); }
@@ -5983,6 +5983,10 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .task-count { min-width:38px; text-align:center; font-size:13px; font-weight:950; }
     :root[data-theme="dark"] .task-progress { background:#27272A; }
     :root[data-theme="dark"] .task-cat-dot { background:#3F3F46; }
+    :root[data-theme="dark"] .task-cat-dot.on.green { background:#22C55E; }
+    :root[data-theme="dark"] .task-cat-dot.on.blue { background:#3B82F6; }
+    :root[data-theme="dark"] .task-cat-dot.on.orange { background:#F97316; }
+    :root[data-theme="dark"] .task-cat-dot.on.yellow { background:#EAB308; }
     @media (max-width:380px) { .task-item { padding:10px 8px; } .task-group { padding:9px; } }
 
     /* ==== Mobile Narrow Viewport & Large Font Safety (Galaxy S24 / 320px~360px) ==== */
@@ -7770,7 +7774,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             <span class="cal-legend-item"><span class="task-cat-dot blue on"></span>영어</span>
             <span class="cal-legend-item"><span class="task-cat-dot orange on"></span>수학</span>
             <span class="cal-legend-item"><span class="task-cat-dot yellow on"></span>언어</span>
-            <span class="cal-legend-item">★ 리얼+영어 완료</span>
+            <span class="cal-legend-item"><span style="color:#F59E0B;font-weight:950">★</span> 리얼+영어 완료</span>
           </div>
         </div>
 
@@ -10837,13 +10841,25 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       function taskCacheKey() { return "seoho_vocab_task_logs_" + taskEnv(); }
       function emptyTaskDay() {
         var out = {};
-        TASK_FIELDS.forEach(function (f) { out[f] = false; });
+        TASK_FIELDS.forEach(function (f) { out[f] = f === "language_diary" ? 0 : false; });
         return out;
+      }
+      function taskFieldCount(day, field) {
+        if (!day) return 0;
+        var v = day[field];
+        if (field === "language_diary") {
+          if (v === true || v === "Y") return 1;
+          var n = Number(v);
+          return isNaN(n) ? 0 : Math.max(0, Math.min(2, Math.floor(n)));
+        }
+        return v ? 1 : 0;
       }
       function normalizeTaskDay(raw) {
         var out = emptyTaskDay();
         if (raw && typeof raw === "object") {
-          TASK_FIELDS.forEach(function (f) { out[f] = raw[f] === true || raw[f] === "Y"; });
+          TASK_FIELDS.forEach(function (f) {
+            out[f] = f === "language_diary" ? taskFieldCount(raw, f) : (raw[f] === true || raw[f] === "Y" || raw[f] === 1 || raw[f] === "1");
+          });
         }
         return out;
       }
@@ -10881,7 +10897,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       }
       function languageAnyOn(dateKey) {
         var d = taskLogs[dateKey];
-        return Boolean(d && (d.language_diary || d.language_reading));
+        return Boolean(d && (taskFieldCount(d, "language_diary") > 0 || d.language_reading));
       }
       function dateKeyOf(d) {
         return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -10912,9 +10928,17 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var out = [];
         for (var i = 0; i < 7; i++) {
           var k = addDaysKey(range.start, i);
-          if (taskLogs[k] && taskLogs[k][field]) out.push(k);
+          if (taskLogs[k] && taskFieldCount(taskLogs[k], field) > 0) out.push(k);
         }
         return out;
+      }
+      function taskCountInRange(field, range) {
+        var total = 0;
+        for (var i = 0; i < 7; i++) {
+          var k = addDaysKey(range.start, i);
+          total += taskFieldCount(taskLogs[k], field);
+        }
+        return total;
       }
 
       function pushTaskDay(dateKey) {
@@ -10979,7 +11003,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       }
       function setTaskField(dateKey, field, value) {
         var day = taskDay(dateKey);
-        day[field] = Boolean(value);
+        day[field] = field === "language_diary" ? Math.max(0, Math.min(2, Math.floor(Number(value) || 0))) : Boolean(value);
         taskLogsDirty[dateKey] = true;
         saveTaskCache();
         renderLogScreen();
@@ -11057,9 +11081,13 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           + '<span class="task-group-status">주간</span></div>';
         langItems.forEach(function (item) {
           var dates = taskDatesInRange(item[0], lw);
-          var count = dates.length;
+          var count = taskCountInRange(item[0], lw);
           var complete = count >= item[3];
-          var sub = item[2] + (dates.length ? " · " + dates.map(shortDateLabel).join(", ") : "");
+          var dateLabels = dates.map(function (k) {
+            var c = taskFieldCount(taskLogs[k], item[0]);
+            return shortDateLabel(k) + (c > 1 ? " ×" + c : "");
+          });
+          var sub = item[2] + (item[0] === "language_diary" ? " · 하루 2편까지" : "") + (dateLabels.length ? " · " + dateLabels.join(", ") : "");
           html += '<div class="task-item' + (complete ? ' done' : '') + '">'
             + '<span class="task-check">' + (complete ? '✓' : '') + '</span>'
             + '<span class="task-item-main"><span class="task-item-name">' + item[1] + '</span><div class="task-item-sub">' + sub + '</div></span>'
@@ -12854,15 +12882,18 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           var pField = plusBtn.getAttribute("data-lang-plus");
           var target = Number(plusBtn.getAttribute("data-lang-target") || 1);
           var lw = languageWeekRange(calSelectedDate);
-          if (taskDatesInRange(pField, lw).length < target && !taskDay(calSelectedDate)[pField]) {
-            setTaskField(calSelectedDate, pField, true);
+          var dayCap = pField === "language_diary" ? 2 : 1;
+          var dayCount = taskFieldCount(taskDay(calSelectedDate), pField);
+          if (taskCountInRange(pField, lw) < target && dayCount < dayCap) {
+            setTaskField(calSelectedDate, pField, pField === "language_diary" ? dayCount + 1 : true);
           }
           return;
         }
         var minusBtn = e.target.closest ? e.target.closest("[data-lang-minus]") : null;
         if (minusBtn) {
           var mField = minusBtn.getAttribute("data-lang-minus");
-          if (taskDay(calSelectedDate)[mField]) setTaskField(calSelectedDate, mField, false);
+          var mCount = taskFieldCount(taskDay(calSelectedDate), mField);
+          if (mCount > 0) setTaskField(calSelectedDate, mField, mField === "language_diary" ? mCount - 1 : false);
         }
       });
       $("rewardSlotBtn").addEventListener("click", function () {

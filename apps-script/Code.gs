@@ -2024,7 +2024,8 @@ function getCarQuizData(env) {
 /**
  * Learning-calendar task logs.
  * One row per date in the env-selected DB's task_logs tab.
- * Boolean task cells are stored as "Y" or blank. This never touches
+ * Boolean task cells are stored as "Y" or blank; language_diary stores
+ * a 0-2 count so two diary entries can be recorded on one day. This never touches
  * vocab progress columns, daily_logs, or car quiz data.
  */
 function ensureTaskLogsTab_(env) {
@@ -2047,7 +2048,15 @@ function taskLogRowToObject_(row) {
   const out = {};
   for (let i = 1; i < TASK_LOG_HEADERS.length - 1; i++) {
     const v = row[i];
-    out[TASK_LOG_HEADERS[i]] = v === true || String(v || "").trim().toUpperCase() === "Y";
+    if (TASK_LOG_HEADERS[i] === "language_diary") {
+      if (v === true || String(v || "").trim().toUpperCase() === "Y") out.language_diary = 1;
+      else {
+        const n = Number(v);
+        out.language_diary = isNaN(n) ? 0 : Math.max(0, Math.min(2, Math.floor(n)));
+      }
+    } else {
+      out[TASK_LOG_HEADERS[i]] = v === true || String(v || "").trim().toUpperCase() === "Y" || v === 1 || String(v || "").trim() === "1";
+    }
   }
   out.updated_at = String(row[TASK_LOG_HEADERS.length - 1] || "");
   return out;
@@ -2095,7 +2104,15 @@ function saveTaskLog(payload) {
     if (rowNum < 2) rowNum = lastRow + 1;
     const row = [dateKey];
     for (let i = 1; i < TASK_LOG_HEADERS.length - 1; i++) {
-      row.push(values[TASK_LOG_HEADERS[i]] ? "Y" : "");
+      const field = TASK_LOG_HEADERS[i];
+      if (field === "language_diary") {
+        let n = values[field] === true || values[field] === "Y" ? 1 : Number(values[field]);
+        if (isNaN(n)) n = 0;
+        n = Math.max(0, Math.min(2, Math.floor(n)));
+        row.push(n > 0 ? n : "");
+      } else {
+        row.push(values[field] ? "Y" : "");
+      }
     }
     row.push(nowStamp_());
     sheet.getRange(rowNum, 1, 1, TASK_LOG_HEADERS.length).setValues([row]);
