@@ -5969,6 +5969,10 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .task-summary-title { color:var(--ink); font-weight:950; }
     .task-summary-line { display:block; }
     .task-summary-line b { color:var(--ink); font-weight:950; }
+    .task-summary .c-real { color:#16A34A; font-weight:950; }
+    .task-summary .c-english { color:#2563EB; font-weight:950; }
+    .task-summary .c-math { color:#EA580C; font-weight:950; }
+    .task-summary .c-language { color:#CA8A04; font-weight:950; }
     .task-progress { display:flex; gap:3px; margin:11px 0 4px; }
     .task-progress i { flex:1; height:8px; border-radius:999px; background:#E2E8F0; transition:background .25s; }
     .task-progress i.on.green { background:#22C55E; }
@@ -11052,20 +11056,20 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var mathTodayOk = mathAnyOn(dateKey) || mathWeeklyComplete;
         var score = (realOk ? 1 : 0) + (engOk ? 1 : 0) + (mathTodayOk ? 1 : 0);
         var dailyRemaining = [];
-        if (!realOk) dailyRemaining.push("리얼");
-        if (!engOk) dailyRemaining.push("영어");
-        if (!mathTodayOk) dailyRemaining.push("수학 1개");
+        if (!realOk) dailyRemaining.push('<span class="c-real">리얼</span>');
+        if (!engOk) dailyRemaining.push('<span class="c-english">영어</span>');
+        if (!mathTodayOk) dailyRemaining.push('<span class="c-math">수학 1개</span>');
         var weeklyRemaining = [];
         var mathRemainingNames = mathItems.filter(function (item) {
           return taskDatesInRange(item[0], mw).length === 0;
         }).map(function (item) { return item[1]; });
-        if (mathRemainingNames.length) weeklyRemaining.push("수학 " + mathRemainingNames.join(", "));
+        if (mathRemainingNames.length) weeklyRemaining.push('<span class="c-math">수학 ' + mathRemainingNames.join(", ") + '</span>');
         var diaryRemaining = Math.max(0, 2 - taskCountInRange("language_diary", lw));
         var readingRemaining = Math.max(0, 1 - taskCountInRange("language_reading", lw));
         var languageRemaining = [];
         if (diaryRemaining) languageRemaining.push("일기 " + diaryRemaining + "회");
         if (readingRemaining) languageRemaining.push("독서록 " + readingRemaining + "회");
-        if (languageRemaining.length) weeklyRemaining.push("언어 " + languageRemaining.join(", "));
+        if (languageRemaining.length) weeklyRemaining.push('<span class="c-language">언어 ' + languageRemaining.join(", ") + '</span>');
         var summaryHtml = '<div class="task-summary"><span class="task-summary-title">아직 안 한 것</span>'
           + '<span class="task-summary-line"><b>매일</b> · ' + (dailyRemaining.length ? dailyRemaining.join(", ") : "다 했어요") + '</span>'
           + '<span class="task-summary-line"><b>주간</b> · ' + (weeklyRemaining.length ? weeklyRemaining.join(" · ") : "다 했어요") + '</span></div>';
