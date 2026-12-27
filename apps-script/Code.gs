@@ -9,6 +9,8 @@ const TEST_SHEET_ID = "1p73lDJanQAzdxATNHZLc5tG3ZOrHNA6GiiYOgOXvcx4";
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/edit";
 const VOCAB_TAB = "vocab";
 const LOGS_TAB = "daily_logs";
+const TASK_LOGS_TAB = "task_logs";
+const TASK_LOG_HEADERS = ["date","real_live","real_gv_writing","real_gv_speaking","real_word_study","english_focus","math_prism","math_kma","math_sen","math_didimdol","math_preview","language_diary","language_reading","updated_at"];
 const SRC_FOLDER_ID = "1ibOrrqsOySc3mu5gWFM75LEhtcAFFmIB";
 const INDEX_FILE_ID = "1-KMdAomGiKAzB29GltL38PljnTaz-heN";
 const LOG_HEADERS = [
@@ -103,6 +105,16 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.action === "searchExternalWord") {
     const q = String(e.parameter.q || e.parameter.query || e.parameter.word || "").trim();
     const res = searchExternalWord(q);
+    return ContentService.createTextOutput(JSON.stringify(res))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  if (e && e.parameter && e.parameter.action === "getCarQuizData") {
+    const res = getCarQuizData(e.parameter.env);
+    return ContentService.createTextOutput(JSON.stringify(res))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  if (e && e.parameter && e.parameter.action === "getTaskLogs") {
+    const res = getTaskLogs(e.parameter.env);
     return ContentService.createTextOutput(JSON.stringify(res))
       .setMimeType(ContentService.MimeType.JSON);
   }
@@ -237,10 +249,17 @@ function getInitialState(env) {
 
         if (/^C\d+$/i.test(id)) {
           const meta = parseCustomMemo_(r[17]);
+          const cSyn1 = String(r[18] || "").trim();
+          const cSyn2 = String(r[19] || "").trim();
+          const cSyn3 = String(r[20] || "").trim();
           customWords.push({
             id: id,
             word: String(r[3] || "").trim(),
             meaning: String(r[4] || "").trim(),
+            synonym1: cSyn1,
+            synonym2: cSyn2,
+            synonym3: cSyn3,
+            synonyms: [cSyn1, cSyn2, cSyn3].filter(Boolean),
             pos: String(r[5] || "기타").trim(),
             tier: "CUSTOM",
             category: String(r[6] || "외부검색").trim(),
@@ -494,6 +513,18 @@ function doPost(e) {
     }
     if (payload && payload.action === "deleteCustomWord") {
       return ContentService.createTextOutput(JSON.stringify(deleteCustomWord(payload.id || payload.wordId || "", payload.env)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (payload && payload.action === "getCarQuizData") {
+      return ContentService.createTextOutput(JSON.stringify(getCarQuizData(payload.env)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (payload && payload.action === "getTaskLogs") {
+      return ContentService.createTextOutput(JSON.stringify(getTaskLogs(payload.env)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (payload && payload.action === "saveTaskLog") {
+      return ContentService.createTextOutput(JSON.stringify(saveTaskLog(payload)))
         .setMimeType(ContentService.MimeType.JSON);
     }
     return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "UNKNOWN_ACTION" }))
@@ -1152,13 +1183,379 @@ function searchExternalWord(rawQuery) {
  * Explicitly saves a user-selected external candidate as a new CUSTOM row (`C0001`, ...).
  * Preserves existing 3,000-word rows untouched if a matching base word already exists.
  */
+function parseMeaningAndSynonyms_(rawText, extraSynonyms) {
+  function cleanPiece(val) {
+    let s = String(val || "").replace(/\u00a0/g, " ").trim();
+    s = s.replace(/^[(\[\{]\s*(?:명사|동사|형용사|부사|전치사|접속사|대명사|감탄사|조동사|관사|수사|명|동|형|부|전|접|대|감|noun|verb|adj\.?|adjective|adv\.?|adverb|prep\.?|preposition|conj\.?|conjunction|pron\.?|pronoun|interj\.?|interjection|n\.?|v\.?|a\.?|vt\.?|vi\.?)\s*[)\]\}]\s*/gi, "");
+    s = s.replace(/\s*[(\[\{]\s*(?:명사|동사|형용사|부사|전치사|접속사|대명사|감탄사|조동사|관사|수사|명|동|형|부|전|접|대|감|noun|verb|adj\.?|adjective|adv\.?|adverb|prep\.?|preposition|conj\.?|conjunction|pron\.?|pronoun|interj\.?|interjection|n\.?|v\.?|a\.?|vt\.?|vi\.?)\s*[)\]\}]$/gi, "");
+    s = s.replace(/^[;,·|/\s]+|[;,·|/\.\s]+$/g, "").trim();
+    return s;
+  }
+  function normKey(val) {
+    return String(val || "").toLowerCase().replace(/\s+/g, "");
+  }
+  const raw = String(rawText || "").replace(/\u00a0/g, " ").trim();
+  const semiParts = raw.split(/[;；]+/);
+  const tokens = [];
+  for (let i = 0; i < semiParts.length; i++) {
+    const commaParts = semiParts[i].split(/[,，、]+/);
+    for (let j = 0; j < commaParts.length; j++) {
+      const subParts = commaParts[j].split(/[·|｜]+/);
+      for (let k = 0; k < subParts.length; k++) {
+        const cleaned = cleanPiece(subParts[k]);
+        if (cleaned) tokens.push(cleaned);
+      }
+    }
+  }
+  const seen = {};
+  const unique = [];
+  for (let u = 0; u < tokens.length; u++) {
+    const key = normKey(tokens[u]);
+    if (key && !seen[key]) {
+      seen[key] = true;
+      unique.push(tokens[u]);
+    }
+  }
+  const meaning = unique.length > 0 ? unique[0] : "";
+  const synList = unique.slice(1, 4);
+  if (extraSynonyms) {
+    const extras = Array.isArray(extraSynonyms) ? extraSynonyms : [extraSynonyms];
+    for (let e = 0; e < extras.length && synList.length < 3; e++) {
+      const exParts = String(extras[e] || "").split(/[;；,，、·|｜]+/);
+      for (let ep = 0; ep < exParts.length && synList.length < 3; ep++) {
+        const exClean = cleanPiece(exParts[ep]);
+        const exKey = normKey(exClean);
+        if (exClean && exKey && !seen[exKey]) {
+          seen[exKey] = true;
+          synList.push(exClean);
+        }
+      }
+    }
+  }
+  const synonym1 = synList[0] || "";
+  const synonym2 = synList[1] || "";
+  const synonym3 = synList[2] || "";
+  return {
+    meaning: meaning,
+    synonym1: synonym1,
+    synonym2: synonym2,
+    synonym3: synonym3,
+    synonyms: [synonym1, synonym2, synonym3].filter(Boolean)
+  };
+}
+
+/**
+ * Calls Gemini 2.5 Flash REST API using Script Properties `GEMINI_API_KEY`
+ * to extract an elementary-school-friendly Korean core meaning and up to 3 synonyms.
+ * Returns null on missing key, API error, timeout, or invalid JSON so callers fallback safely.
+ */
+function parseWithGemini_(word, pos, rawKo, rawEn, diagOut) {
+  function maskError(msg, secretKey) {
+    let s = String((msg && msg.message) ? msg.message : (msg || ""));
+    if (secretKey) s = s.split(secretKey).join("***");
+    s = s.replace(/([?&]key=)[^&\s"']+/gi, "$1***");
+    s = s.replace(/AIza[0-9A-Za-z_\-]{10,}/g, "***");
+    return s.replace(/\s+/g, " ").trim().slice(0, 50);
+  }
+  function setStatus(st, errMsg) {
+    if (diagOut && typeof diagOut === "object") {
+      diagOut.status = st;
+      if (errMsg !== undefined && errMsg !== null && String(errMsg).trim()) {
+        diagOut.error = maskError(errMsg, apiKeyRef);
+      }
+    }
+  }
+  let apiKeyRef = "";
+  try {
+    if (typeof PropertiesService === "undefined" || !PropertiesService || typeof PropertiesService.getScriptProperties !== "function") {
+      setStatus("no_key");
+      return null;
+    }
+    const apiKey = String(PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY") || "").trim();
+    apiKeyRef = apiKey;
+    if (!apiKey) {
+      setStatus("no_key");
+      return null;
+    }
+    if (typeof UrlFetchApp === "undefined" || !UrlFetchApp || typeof UrlFetchApp.fetch !== "function") {
+      setStatus("exception");
+      return null;
+    }
+
+    const w = String(word || "").trim();
+    const p = String(pos || "기타").trim();
+    const ko = String(rawKo || "").trim();
+    const en = String(rawEn || "").trim();
+    if (!w || (!ko && !en)) {
+      setStatus("empty_input");
+      return null;
+    }
+
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+    const prompt = [
+      "너는 초등학생 영단어장의 한국어 뜻과 유의어를 정리하는 도우미야.",
+      "아래 정보를 보고 반드시 JSON 객체로만 답해줘: {\"meaning\":\"...\",\"synonyms\":[\"...\"]}",
+      "규칙:",
+      "1) meaning: 초등학생이 바로 이해하기 쉬운 가장 짧은 핵심 뜻 1개만 작성 (품사 괄호, 세미콜론/쉼표 나열, 문장형 설명 금지).",
+      "2) synonyms: 초등학생이 단어를 쉽게 연상·암기할 수 있도록 중복되지 않는 유의어·비슷한 뜻·연관 표현(1~3단어의 짧은 명사/형용사/부사/동사 표현)을 가급적 2~3개 꼭 채워 배열로 반환해.",
+      "   - 억지스러운 단어는 제외하되, 자연스러운 비슷한 말이나 상위·연관 표현은 적극적으로 포함해.",
+      "   - meaning과 똑같은 표현, 영단어 자기 자신, 품사 괄호, 문장형 설명은 제외해.",
+      "예시 1:",
+      "영단어: absolutely (부사) -> {\"meaning\":\"절대적으로\",\"synonyms\":[\"완전히\",\"확실히\",\"전적으로\"]}",
+      "예시 2:",
+      "영단어: carp (명사) -> {\"meaning\":\"잉어\",\"synonyms\":[\"민물고기\",\"잉엇과 물고기\"]}",
+      "---",
+      "영단어: " + w,
+      "품사: " + p,
+      "원문/번역 뜻(rawKo): " + (ko || "(없음)"),
+      "영문 설명(rawEn): " + (en || "(없음)")
+    ].join("\n");
+
+    const options = {
+      method: "post",
+      contentType: "application/json",
+      muteHttpExceptions: true,
+      payload: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              meaning: { type: "STRING" },
+              synonyms: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              }
+            },
+            required: ["meaning", "synonyms"]
+          },
+          temperature: 0.2
+        }
+      })
+    };
+
+    const resp = UrlFetchApp.fetch(url, options);
+    const code = (resp && typeof resp.getResponseCode === "function") ? Number(resp.getResponseCode()) : 0;
+    if (code !== 200) {
+      let httpMsg = "";
+      try {
+        const errBody = JSON.parse(resp.getContentText() || "{}");
+        httpMsg = (errBody && errBody.error && errBody.error.message) ? String(errBody.error.message) : "";
+      } catch (ignore) {}
+      setStatus(code > 0 ? ("http_" + code) : "http_0", httpMsg);
+      return null;
+    }
+
+    let body = null;
+    try {
+      body = JSON.parse(resp.getContentText() || "{}");
+    } catch (eJson) {
+      setStatus("parse_error");
+      return null;
+    }
+
+    // Gemini 2.5 may include thought parts before the final JSON text part
+    const parts = (body && body.candidates && body.candidates[0] &&
+      body.candidates[0].content && Array.isArray(body.candidates[0].content.parts))
+      ? body.candidates[0].content.parts : [];
+    let textOut = "";
+    for (let pi = 0; pi < parts.length; pi++) {
+      const part = parts[pi];
+      if (part && part.text && !part.thought) {
+        textOut = String(part.text);
+        break;
+      }
+    }
+    if (!textOut) {
+      for (let pi2 = 0; pi2 < parts.length; pi2++) {
+        if (parts[pi2] && parts[pi2].text) {
+          textOut = String(parts[pi2].text);
+          break;
+        }
+      }
+    }
+    if (!textOut) {
+      setStatus("parse_error");
+      return null;
+    }
+
+    const cleanedJson = String(textOut).trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    let parsed = null;
+    try {
+      parsed = JSON.parse(cleanedJson);
+    } catch (eInner) {
+      setStatus("parse_error");
+      return null;
+    }
+    if (!parsed || typeof parsed !== "object") {
+      setStatus("parse_error");
+      return null;
+    }
+
+    function cleanTerm(val) {
+      let s = String(val || "").replace(/\u00a0/g, " ").trim();
+      s = s.replace(/^[(\[\{]\s*(?:명사|동사|형용사|부사|전치사|접속사|대명사|감탄사|조동사|관사|수사|명|동|형|부|전|접|대|감|noun|verb|adj\.?|adjective|adv\.?|adverb|prep\.?|preposition|conj\.?|conjunction|pron\.?|pronoun|interj\.?|interjection|n\.?|v\.?|a\.?|vt\.?|vi\.?)\s*[)\]\}]\s*/gi, "");
+      s = s.replace(/\s*[(\[\{]\s*(?:명사|동사|형용사|부사|전치사|접속사|대명사|감탄사|조동사|관사|수사|명|동|형|부|전|접|대|감|noun|verb|adj\.?|adjective|adv\.?|adverb|prep\.?|preposition|conj\.?|conjunction|pron\.?|pronoun|interj\.?|interjection|n\.?|v\.?|a\.?|vt\.?|vi\.?)\s*[)\]\}]$/gi, "");
+      s = s.replace(/^[;,·|/\s]+|[;,·|/\.\s]+$/g, "").trim();
+      return s;
+    }
+    function normKey(val) {
+      return String(val || "").toLowerCase().replace(/\s+/g, "");
+    }
+
+    const meaning = cleanTerm(parsed.meaning);
+    if (!meaning) {
+      setStatus("parse_error");
+      return null;
+    }
+
+    const seen = {};
+    seen[normKey(w)] = true;
+    seen[normKey(meaning)] = true;
+
+    let rawSyns = [];
+    if (Array.isArray(parsed.synonyms)) {
+      rawSyns = rawSyns.concat(parsed.synonyms);
+    } else if (typeof parsed.synonyms === "string" && parsed.synonyms.trim()) {
+      rawSyns = rawSyns.concat(parsed.synonyms.split(/[;；,，、·|｜]+/));
+    }
+    if (parsed.synonym1) rawSyns.push(parsed.synonym1);
+    if (parsed.synonym2) rawSyns.push(parsed.synonym2);
+    if (parsed.synonym3) rawSyns.push(parsed.synonym3);
+    const synonyms = [];
+    for (let i = 0; i < rawSyns.length && synonyms.length < 3; i++) {
+      const s = cleanTerm(rawSyns[i]);
+      const k = normKey(s);
+      if (s && k && !seen[k]) {
+        seen[k] = true;
+        synonyms.push(s);
+      }
+    }
+
+    setStatus("ok");
+    return {
+      meaning: meaning,
+      synonym1: synonyms[0] || "",
+      synonym2: synonyms[1] || "",
+      synonym3: synonyms[2] || "",
+      synonyms: synonyms
+    };
+  } catch (err) {
+    setStatus("exception", err);
+    return null;
+  }
+}
+
+/**
+ * Previews Gemini-parsed meaning and up to 3 synonyms WITHOUT writing to the sheet.
+ * Falls back to rule-based `parseMeaningAndSynonyms_()` if API key is missing or call fails.
+ */
+function parseCustomWordPreview(payload) {
+  if (!payload || !payload.word) {
+    return { ok: false, errorCode: "MISSING_WORD", error: "분석할 단어 정보가 없어요." };
+  }
+  const wordText = String(payload.word || "").trim();
+  const posKo = String(payload.pos || "기타").trim();
+  const rawMeaningInput = String(payload.meaningKo || payload.meaning || payload.defKo || "").trim();
+  const defKo = String(payload.defKo || "").trim();
+  const rawEnForGemini = String(payload.defEn || payload.rawEn || "").trim();
+  const extraSyns = [];
+  if (Array.isArray(payload.synonyms)) {
+    for (let s = 0; s < payload.synonyms.length; s++) extraSyns.push(payload.synonyms[s]);
+  }
+  if (payload.synonym1) extraSyns.push(payload.synonym1);
+  if (payload.synonym2) extraSyns.push(payload.synonym2);
+  if (payload.synonym3) extraSyns.push(payload.synonym3);
+
+  const geminiDiag = { status: "unknown", error: "" };
+  const geminiParsed = parseWithGemini_(wordText, posKo, rawMeaningInput, rawEnForGemini || defKo, geminiDiag);
+  if (geminiParsed && geminiParsed.meaning) {
+    return {
+      ok: true,
+      word: wordText,
+      pos: posKo,
+      meaning: geminiParsed.meaning,
+      synonym1: geminiParsed.synonym1 || "",
+      synonym2: geminiParsed.synonym2 || "",
+      synonym3: geminiParsed.synonym3 || "",
+      synonyms: geminiParsed.synonyms || [],
+      parsedBy: "gemini",
+      geminiStatus: "ok"
+    };
+  }
+
+  const parsedRule = parseMeaningAndSynonyms_(rawMeaningInput || defKo, extraSyns);
+  const meaningOut = parsedRule.meaning || rawMeaningInput || defKo;
+  const s1 = parsedRule.synonym1 || "";
+  const s2 = parsedRule.synonym2 || "";
+  const s3 = parsedRule.synonym3 || "";
+  return {
+    ok: true,
+    word: wordText,
+    pos: posKo,
+    meaning: meaningOut,
+    synonym1: s1,
+    synonym2: s2,
+    synonym3: s3,
+    synonyms: [s1, s2, s3].filter(Boolean),
+    parsedBy: "rule",
+    geminiStatus: geminiDiag.status || "unknown",
+    geminiError: geminiDiag.error || ""
+  };
+}
+
 function saveCustomWord(payload) {
   if (!payload || !payload.word) {
     return { ok: false, errorCode: "MISSING_WORD", error: "저장할 단어 정보가 없어요." };
   }
   const wordText = String(payload.word || "").trim();
   const wordLower = wordText.toLowerCase();
-  const meaningKo = String(payload.meaningKo || payload.meaning || payload.defKo || "").trim();
+  const rawMeaningInput = String(payload.meaningKo || payload.meaning || payload.defKo || "").trim();
+  const extraSyns = [];
+  if (Array.isArray(payload.synonyms)) {
+    for (let s = 0; s < payload.synonyms.length; s++) extraSyns.push(payload.synonyms[s]);
+  }
+  if (payload.synonym1) extraSyns.push(payload.synonym1);
+  if (payload.synonym2) extraSyns.push(payload.synonym2);
+  if (payload.synonym3) extraSyns.push(payload.synonym3);
+  const skipGemini = Boolean(payload && payload.skipGemini);
+  let meaningKo = "";
+  let syn1 = "";
+  let syn2 = "";
+  let syn3 = "";
+  let parsedBy = String(payload && payload.parsedBy || "rule").trim().toLowerCase() === "gemini" ? "gemini" : "rule";
+  if (skipGemini) {
+    meaningKo = String(payload.meaning || payload.meaningKo || payload.defKo || "").trim();
+    const seenKeep = {};
+    if (meaningKo) seenKeep[meaningKo.toLowerCase().replace(/\s+/g, "")] = true;
+    const rawUserSyns = [payload.synonym1, payload.synonym2, payload.synonym3];
+    if (Array.isArray(payload.synonyms)) {
+      for (let us = 0; us < payload.synonyms.length; us++) rawUserSyns.push(payload.synonyms[us]);
+    }
+    const cleanUserSyns = [];
+    for (let u = 0; u < rawUserSyns.length && cleanUserSyns.length < 3; u++) {
+      const sv = String(rawUserSyns[u] || "").trim();
+      const sk = sv.toLowerCase().replace(/\s+/g, "");
+      if (sv && sk && !seenKeep[sk]) {
+        seenKeep[sk] = true;
+        cleanUserSyns.push(sv);
+      }
+    }
+    syn1 = cleanUserSyns[0] || "";
+    syn2 = cleanUserSyns[1] || "";
+    syn3 = cleanUserSyns[2] || "";
+  } else {
+    const parsedRule = parseMeaningAndSynonyms_(rawMeaningInput, extraSyns);
+    meaningKo = parsedRule.meaning || rawMeaningInput;
+    syn1 = parsedRule.synonym1;
+    syn2 = parsedRule.synonym2;
+    syn3 = parsedRule.synonym3;
+    parsedBy = "rule";
+  }
   const posKo = String(payload.pos || "기타").trim();
   const ipa = String(payload.ipa || "").trim();
   const defKo = String(payload.defKo || "").trim();
@@ -1172,6 +1569,9 @@ function saveCustomWord(payload) {
   if (candSource !== "dictionaryapi" && candSource !== "wiktionary" && candSource !== "datamuse") {
     return { ok: false, errorCode: "UNVERIFIED_SOURCE", error: "실제 사전에 등재된 단어만 등록할 수 있어요." };
   }
+
+  let geminiStatus = String(payload && payload.geminiStatus || (skipGemini ? "skipped" : "unknown")).trim();
+  let geminiError = String(payload && payload.geminiError || "").trim().slice(0, 50);
 
   const lock = LockService.getScriptLock();
   let hasLock = false;
@@ -1207,25 +1607,100 @@ function saveCustomWord(payload) {
           const isCustom = isCustomId_(idStr);
           const existingTier = String(row[cols.colTier] || "").trim();
           const meta = parseCustomMemo_(row[cols.colMemo]);
+          let outMeaning = String(row[cols.colMeaning] || "").trim();
+          let outSyn1 = String(row[cols.colSyn1] || "").trim();
+          let outSyn2 = String(row[cols.colSyn2] || "").trim();
+          let outSyn3 = String(row[cols.colSyn3] || "").trim();
+          let outPos = String(row[cols.colPos] || "기타").trim();
+          let outIpa = meta.ipa || "";
+          let outExEn = meta.exampleEn || "";
+          let outExKo = meta.exampleKo || "";
+          let outDefKo = meta.defKo || "";
+
+          // For existing CUSTOM rows (e.g. C0001), update meaning & S:U synonyms when re-registered/confirmed
+          if (isCustom) {
+            const targetRowNum = i + 2;
+            if (!skipGemini) {
+              const rawEnForGeminiEx = String(payload.defEn || payload.rawEn || "").trim();
+              const gDiagEx = { status: "unknown", error: "" };
+              const gemEx = parseWithGemini_(wordText, posKo, rawMeaningInput, rawEnForGeminiEx || defKo, gDiagEx);
+              geminiStatus = gDiagEx.status || "unknown";
+              geminiError = gDiagEx.error || "";
+              if (gemEx && gemEx.meaning) {
+                meaningKo = gemEx.meaning;
+                syn1 = gemEx.synonym1 || "";
+                syn2 = gemEx.synonym2 || "";
+                syn3 = gemEx.synonym3 || "";
+                parsedBy = "gemini";
+                geminiStatus = "ok";
+              }
+            }
+            if (meaningKo) {
+              outMeaning = meaningKo;
+              vocabSheet.getRange(targetRowNum, cols.colMeaning + 1).setValue(outMeaning);
+            }
+            outSyn1 = syn1;
+            outSyn2 = syn2;
+            outSyn3 = syn3;
+            vocabSheet.getRange(targetRowNum, cols.colSyn1 + 1, 1, 3).setValues([[outSyn1, outSyn2, outSyn3]]);
+            if (posKo && posKo !== "기타") {
+              outPos = posKo;
+              vocabSheet.getRange(targetRowNum, cols.colPos + 1).setValue(outPos);
+            }
+            if (ipa) outIpa = ipa;
+            if (exampleEn) outExEn = exampleEn;
+            if (exampleKo) outExKo = exampleKo;
+            if (defKo) outDefKo = defKo;
+            const updatedMemo = { ipa: outIpa, exampleEn: outExEn, exampleKo: outExKo, defKo: outDefKo };
+            vocabSheet.getRange(targetRowNum, cols.colMemo + 1).setValue(JSON.stringify(updatedMemo));
+          }
+
           return {
             ok: true,
             isNew: false,
+            isUpdated: isCustom,
             isCustom: isCustom,
+            parsedBy: parsedBy,
+            geminiStatus: geminiStatus,
+            geminiError: geminiError,
             item: {
               id: idStr,
               word: String(row[cols.colWord] || "").trim(),
-              meaning: String(row[cols.colMeaning] || "").trim(),
-              pos: String(row[cols.colPos] || "기타").trim(),
+              meaning: outMeaning,
+              synonym1: outSyn1,
+              synonym2: outSyn2,
+              synonym3: outSyn3,
+              synonyms: [outSyn1, outSyn2, outSyn3].filter(Boolean),
+              parsedBy: parsedBy,
+              geminiStatus: geminiStatus,
+              pos: outPos,
               tier: isCustom ? "CUSTOM" : existingTier,
               category: String(row[cols.colCategory] || (isCustom ? "외부검색" : "")).trim(),
               isCustom: isCustom,
-              ipa: meta.ipa || "",
-              exampleEn: meta.exampleEn || "",
-              exampleKo: meta.exampleKo || "",
-              defKo: meta.defKo || ""
+              ipa: outIpa,
+              exampleEn: outExEn,
+              exampleKo: outExKo,
+              defKo: outDefKo
             }
           };
         }
+      }
+    }
+
+
+    if (!skipGemini) {
+      const rawEnForGemini = String(payload.defEn || payload.rawEn || "").trim();
+      const gDiag = { status: "unknown", error: "" };
+      const geminiParsed = parseWithGemini_(wordText, posKo, rawMeaningInput, rawEnForGemini || defKo, gDiag);
+      geminiStatus = gDiag.status || "unknown";
+      geminiError = gDiag.error || "";
+      if (geminiParsed && geminiParsed.meaning) {
+        meaningKo = geminiParsed.meaning;
+        syn1 = geminiParsed.synonym1 || "";
+        syn2 = geminiParsed.synonym2 || "";
+        syn3 = geminiParsed.synonym3 || "";
+        parsedBy = "gemini";
+        geminiStatus = "ok";
       }
     }
 
@@ -1239,7 +1714,8 @@ function saveCustomWord(payload) {
       defKo: defKo
     };
 
-    const newRow = new Array(headerInfo.colCount);
+    const minColCount = Math.max(headerInfo.colCount, cols.colSyn3 + 1, 21);
+    const newRow = new Array(minColCount);
     for (let k = 0; k < newRow.length; k++) newRow[k] = "";
     newRow[cols.colId] = newId;
     newRow[cols.colGroup] = "검색";
@@ -1259,6 +1735,9 @@ function saveCustomWord(payload) {
     newRow[cols.colLastRev] = "'" + todayKey;
     newRow[cols.colStatus] = "LEARNING";
     newRow[cols.colMemo] = JSON.stringify(memoObj);
+    newRow[cols.colSyn1] = syn1;
+    newRow[cols.colSyn2] = syn2;
+    newRow[cols.colSyn3] = syn3;
 
     vocabSheet.appendRow(newRow);
     const appendedRow = vocabSheet.getLastRow();
@@ -1269,10 +1748,19 @@ function saveCustomWord(payload) {
       ok: true,
       isNew: true,
       isCustom: true,
+      parsedBy: parsedBy,
+      geminiStatus: geminiStatus,
+      geminiError: geminiError,
       item: {
         id: newId,
         word: wordText,
         meaning: meaningKo || defKo,
+        synonym1: syn1,
+        synonym2: syn2,
+        synonym3: syn3,
+        synonyms: [syn1, syn2, syn3].filter(Boolean),
+        parsedBy: parsedBy,
+        geminiStatus: geminiStatus,
         pos: posKo,
         tier: "CUSTOM",
         category: "외부검색",
@@ -1367,4 +1855,255 @@ function resetTodayLog(env, dateKey) {
     }
     return { ok: true, env: normalizeEnv_(env), dateKey: key };
   } finally { lock.releaseLock(); }
+}
+
+
+/**
+ * Parse a normalized [ymin, xmin, ymax, xmax] (0..1000) crop box JSON string.
+ */
+function parseCarCropBox_(val) {
+  if (val === null || val === undefined) return null;
+  const s = String(val).trim();
+  if (!s) return null;
+  try {
+    const arr = JSON.parse(s);
+    if (!Array.isArray(arr) || arr.length !== 4) return null;
+    const nums = arr.map(function (n) { return Number(n); });
+    if (nums.some(function (n) { return !isFinite(n); })) return null;
+    const ymin = nums[0], xmin = nums[1], ymax = nums[2], xmax = nums[3];
+    if (ymin < 0 || xmin < 0 || ymax > 1000 || xmax > 1000) return null;
+    if (ymax <= ymin || xmax <= xmin) return null;
+    return [ymin, xmin, ymax, xmax];
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Parse exclude_boxes JSON string (array of [ymin, xmin, ymax, xmax]).
+ */
+function parseCarExcludeBoxes_(val) {
+  if (val === null || val === undefined) return [];
+  const s = String(val).trim();
+  if (!s) return [];
+  try {
+    const arr = JSON.parse(s);
+    if (!Array.isArray(arr)) return [];
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+      const item = arr[i];
+      if (!Array.isArray(item) || item.length !== 4) continue;
+      const nums = item.map(function (n) { return Number(n); });
+      if (nums.some(function (n) { return !isFinite(n); })) continue;
+      const ymin = nums[0], xmin = nums[1], ymax = nums[2], xmax = nums[3];
+      if (ymin < 0 || xmin < 0 || ymax > 1000 || xmax > 1000) continue;
+      if (ymax <= ymin || xmax <= xmin) continue;
+      out.push([ymin, xmin, ymax, xmax]);
+    }
+    return out;
+  } catch (e) {
+    return [];
+  }
+}
+
+/**
+ * Build case-insensitive header index map for a sheet row.
+ */
+function buildHeaderMap_(headerRow) {
+  const map = {};
+  for (let i = 0; i < headerRow.length; i++) {
+    const k = String(headerRow[i] || "").trim().toLowerCase();
+    if (k && map[k] === undefined) map[k] = i;
+  }
+  return map;
+}
+
+/**
+ * Read active car quiz models and valid cropped images for the requested env (prod/test).
+ * Safely returns empty arrays when car_quiz / car_quiz_images tabs do not exist yet.
+ */
+function getCarQuizData(env) {
+  const resolvedEnv = normalizeEnv_(env);
+  try {
+    const ss = getSpreadsheet_(resolvedEnv);
+    const modelSheet = ss.getSheetByName("car_quiz");
+    const imageSheet = ss.getSheetByName("car_quiz_images");
+    if (!modelSheet || !imageSheet) {
+      return { ok: true, env: resolvedEnv, models: [], images: [] };
+    }
+
+    const modelValues = modelSheet.getDataRange().getValues();
+    if (!modelValues || modelValues.length < 2) {
+      return { ok: true, env: resolvedEnv, models: [], images: [] };
+    }
+    const mMap = buildHeaderMap_(modelValues[0]);
+    const getM = function (row, key) {
+      const idx = mMap[key];
+      return idx !== undefined ? String(row[idx] !== null && row[idx] !== undefined ? row[idx] : "").trim() : "";
+    };
+
+    const models = [];
+    const activeCarIds = {};
+    for (let r = 1; r < modelValues.length; r++) {
+      const row = modelValues[r];
+      const carId = getM(row, "car_id");
+      if (!carId) continue;
+      const active = getM(row, "active").toUpperCase();
+      if (active !== "Y") continue;
+      activeCarIds[carId] = true;
+      models.push({
+        car_id: carId,
+        segment: getM(row, "segment"),
+        brand_ko: getM(row, "brand_ko"),
+        brand_en: getM(row, "brand_en"),
+        body_type: getM(row, "body_type"),
+        size_class: getM(row, "size_class"),
+        model_ko: getM(row, "model_ko"),
+        model_en: getM(row, "model_en"),
+        difficulty: getM(row, "difficulty"),
+        active: "Y"
+      });
+    }
+
+    const imgValues = imageSheet.getDataRange().getValues();
+    if (!imgValues || imgValues.length < 2) {
+      return { ok: true, env: resolvedEnv, models: models, images: [] };
+    }
+    const iMap = buildHeaderMap_(imgValues[0]);
+    const getI = function (row, key) {
+      const idx = iMap[key];
+      return idx !== undefined ? String(row[idx] !== null && row[idx] !== undefined ? row[idx] : "").trim() : "";
+    };
+
+    const images = [];
+    for (let r = 1; r < imgValues.length; r++) {
+      const row = imgValues[r];
+      const carId = getI(row, "car_id");
+      if (!carId || !activeCarIds[carId]) continue;
+      if (iMap["active"] !== undefined) {
+        const iActive = getI(row, "active").toUpperCase();
+        if (iActive && iActive !== "Y") continue;
+      }
+      const fileId = getI(row, "image_file_id");
+      if (!fileId) continue;
+
+      const crops = {
+        headlight: parseCarCropBox_(getI(row, "crop_headlight")),
+        taillight: parseCarCropBox_(getI(row, "crop_taillight")),
+        side_silhouette: parseCarCropBox_(getI(row, "crop_side_silhouette")),
+        character_line: parseCarCropBox_(getI(row, "crop_character_line"))
+      };
+      if (!crops.headlight && !crops.taillight && !crops.side_silhouette && !crops.character_line) {
+        continue;
+      }
+
+      images.push({
+        image_id: getI(row, "image_id"),
+        car_id: carId,
+        view_type: getI(row, "view_type"),
+        image_filename: getI(row, "image_filename"),
+        image_file_id: fileId,
+        crops: crops,
+        exclude_boxes: parseCarExcludeBoxes_(getI(row, "exclude_boxes"))
+      });
+    }
+
+    return { ok: true, env: resolvedEnv, models: models, images: images };
+  } catch (err) {
+    return {
+      ok: false,
+      env: resolvedEnv,
+      error: String(err && err.message ? err.message : err),
+      models: [],
+      images: []
+    };
+  }
+}
+
+
+/**
+ * Learning-calendar task logs.
+ * One row per date in the env-selected DB's task_logs tab.
+ * Boolean task cells are stored as "Y" or blank. This never touches
+ * vocab progress columns, daily_logs, or car quiz data.
+ */
+function ensureTaskLogsTab_(env) {
+  const ss = getSpreadsheet_(env);
+  let sheet = ss.getSheetByName(TASK_LOGS_TAB);
+  if (!sheet) {
+    sheet = ss.insertSheet(TASK_LOGS_TAB);
+  }
+  const firstRow = sheet.getRange(1, 1, 1, TASK_LOG_HEADERS.length).getValues()[0];
+  const isEmpty = firstRow.every(function (v) { return String(v || "").trim() === ""; });
+  if (isEmpty) {
+    sheet.getRange(1, 1, 1, TASK_LOG_HEADERS.length).setValues([TASK_LOG_HEADERS]);
+  }
+  sheet.getRange("A:A").setNumberFormat("@");
+  sheet.setFrozenRows(1);
+  return sheet;
+}
+
+function taskLogRowToObject_(row) {
+  const out = {};
+  for (let i = 1; i < TASK_LOG_HEADERS.length - 1; i++) {
+    const v = row[i];
+    out[TASK_LOG_HEADERS[i]] = v === true || String(v || "").trim().toUpperCase() === "Y";
+  }
+  out.updated_at = String(row[TASK_LOG_HEADERS.length - 1] || "");
+  return out;
+}
+
+function getTaskLogs(env) {
+  const resolvedEnv = normalizeEnv_(env);
+  try {
+    const sheet = ensureTaskLogsTab_(resolvedEnv);
+    const lastRow = sheet.getLastRow();
+    const logs = {};
+    if (lastRow >= 2) {
+      const values = sheet.getRange(2, 1, lastRow - 1, TASK_LOG_HEADERS.length).getValues();
+      for (let i = 0; i < values.length; i++) {
+        const dateKey = cellToDateKey_(values[i][0]);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) continue;
+        logs[dateKey] = taskLogRowToObject_(values[i]);
+      }
+    }
+    return { ok: true, env: resolvedEnv, logs: logs };
+  } catch (err) {
+    return { ok: false, env: resolvedEnv, error: String(err && err.message ? err.message : err), logs: {} };
+  }
+}
+
+function saveTaskLog(payload) {
+  const resolvedEnv = normalizeEnv_(payload && payload.env);
+  const dateKey = String(payload && payload.date || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+    return { ok: false, env: resolvedEnv, error: "INVALID_DATE" };
+  }
+  const values = (payload && payload.values && typeof payload.values === "object") ? payload.values : {};
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = ensureTaskLogsTab_(resolvedEnv);
+    const lastRow = sheet.getLastRow();
+    let rowNum = -1;
+    if (lastRow >= 2) {
+      const dates = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (let i = 0; i < dates.length; i++) {
+        if (cellToDateKey_(dates[i][0]) === dateKey) { rowNum = i + 2; break; }
+      }
+    }
+    if (rowNum < 2) rowNum = lastRow + 1;
+    const row = [dateKey];
+    for (let i = 1; i < TASK_LOG_HEADERS.length - 1; i++) {
+      row.push(values[TASK_LOG_HEADERS[i]] ? "Y" : "");
+    }
+    row.push(nowStamp_());
+    sheet.getRange(rowNum, 1, 1, TASK_LOG_HEADERS.length).setValues([row]);
+    sheet.getRange(rowNum, 1).setNumberFormat("@");
+    return { ok: true, env: resolvedEnv, date: dateKey, values: taskLogRowToObject_(row), syncedAt: row[row.length - 1] };
+  } catch (err) {
+    return { ok: false, env: resolvedEnv, error: String(err && err.message ? err.message : err) };
+  } finally {
+    lock.releaseLock();
+  }
 }

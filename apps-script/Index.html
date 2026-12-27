@@ -5946,6 +5946,45 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       .focus-toggle { font-size:11px; }
     }
 
+    /* 학습 달력 과제 모드 */
+    .log-mode-switch { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border:1px solid var(--line); border-radius:15px; background:var(--surface); margin-top:13px; }
+    .log-mode-switch button { appearance:none; border:0; border-radius:11px; padding:10px 4px; background:transparent; color:var(--muted); font-family:inherit; font-size:14px; font-weight:950; cursor:pointer; }
+    .log-mode-switch button.active { background:#2563EB; color:#fff; box-shadow:0 2px 8px rgba(37,99,235,.25); }
+    .cal-cell.task-cell { min-height:52px; justify-content:flex-start; padding-top:6px; background:var(--surface); border-color:var(--line); color:var(--ink); cursor:pointer; }
+    .cal-cell.task-cell.math-week { border-color:#FDBA74; }
+    .cal-cell.task-cell.future { opacity:.55; cursor:pointer; }
+    .task-cat-dots { display:flex; justify-content:center; gap:3px; min-height:8px; margin-top:2px; }
+    .task-cat-dot { width:8px; height:8px; border-radius:999px; background:#E2E8F0; opacity:.55; }
+    .task-cat-dot.on { opacity:1; }
+    .task-cat-dot.green { background:#22C55E; } .task-cat-dot.blue { background:#3B82F6; }
+    .task-cat-dot.orange { background:#F97316; } .task-cat-dot.yellow { background:#EAB308; }
+    .task-cal-star { font-size:11px; line-height:1; color:#F59E0B; font-weight:950; min-height:11px; }
+    .task-panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .task-panel-title { margin:0; font-size:16px; font-weight:950; color:var(--ink); }
+    .task-panel-sub { margin:3px 0 0; font-size:12px; color:var(--muted); font-weight:700; line-height:1.45; }
+    .task-score { min-width:72px; text-align:center; padding:7px 8px; border-radius:13px; background:var(--surface); border:1px solid var(--line); font-size:12px; font-weight:950; color:var(--muted); }
+    .task-score b { display:block; font-size:17px; color:var(--ink); }
+    .task-progress { height:8px; margin:11px 0 4px; border-radius:999px; background:#E2E8F0; overflow:hidden; }
+    .task-progress i { display:block; height:100%; background:#22C55E; border-radius:999px; transition:width .25s; }
+    .task-group { margin-top:14px; padding:11px; border:1px solid var(--line); border-left:5px solid var(--cat); border-radius:15px; background:var(--surface); }
+    .task-group-title { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; font-size:14px; font-weight:950; color:var(--ink); }
+    .task-group-title small { display:block; color:var(--muted); font-size:11px; font-weight:800; margin-top:2px; line-height:1.4; }
+    .task-group-status { padding:4px 8px; border-radius:999px; background:var(--cat-soft); color:var(--cat-dark); font-size:11px; font-weight:950; white-space:nowrap; }
+    .task-item { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 10px; margin-top:7px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); font-family:inherit; cursor:pointer; }
+    .task-check { width:27px; height:27px; flex:0 0 27px; border-radius:999px; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:950; color:#fff; background:transparent; }
+    .task-item.done .task-check { background:var(--cat); border-color:var(--cat); }
+    .task-item.done .task-item-name { text-decoration:line-through; color:var(--muted); }
+    .task-item-main { flex:1; min-width:0; }
+    .task-item-name { font-size:14px; font-weight:900; }
+    .task-item-sub { font-size:11.5px; color:var(--muted); margin-top:2px; font-weight:700; }
+    .task-pill { padding:4px 7px; border-radius:999px; background:var(--cat-soft); border:1px solid var(--cat); font-size:10.5px; font-weight:950; color:var(--cat-dark); white-space:nowrap; }
+    .task-countctl { display:flex; align-items:center; gap:6px; }
+    .task-countctl button { width:29px; height:29px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:16px; font-weight:950; cursor:pointer; }
+    .task-count { min-width:38px; text-align:center; font-size:13px; font-weight:950; }
+    :root[data-theme="dark"] .task-progress { background:#27272A; }
+    :root[data-theme="dark"] .task-cat-dot { background:#3F3F46; }
+    @media (max-width:380px) { .task-item { padding:10px 8px; } .task-group { padding:9px; } }
+
     /* ==== Mobile Narrow Viewport & Large Font Safety (Galaxy S24 / 320px~360px) ==== */
     html, body {
       overflow-x: hidden;
@@ -7671,7 +7710,12 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           </div>
           <p class="brand-sub" style="margin-top:4px;font-size:15px">매일 쌓아가는 기록</p>
 
-          <div class="stats-grid" style="margin-top:14px">
+          <div class="log-mode-switch" role="tablist" aria-label="학습 달력 모드">
+            <button id="logModeEnglishBtn" type="button" class="active">📚 영단어</button>
+            <button id="logModeTaskBtn" type="button">✅ 과제</button>
+          </div>
+
+          <div class="stats-grid" id="logEnglishStats" style="margin-top:14px">
             <div class="stat-card" style="background:var(--mint-soft);border-color:var(--mint-border)">
               <p class="stat-label" style="color:var(--mint-dark)">이번 달 성공</p>
               <p id="logMonthSuccess" class="stat-num" style="color:var(--mint-dark)">0</p>
@@ -7686,7 +7730,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             </div>
           </div>
 
-          <div class="milestone-bar-wrap">
+          <div class="milestone-bar-wrap" id="logMilestoneWrap">
             <div class="milestone-track">
               <div id="milestoneFill" class="milestone-fill" style="width:0%"></div>
             </div>
@@ -7714,12 +7758,19 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             <div class="cal-weekday sat">토</div>
           </div>
           <div id="calGrid" class="cal-grid"></div>
-          <div class="cal-legend">
+          <div class="cal-legend" id="calEnglishLegend">
             <span class="cal-legend-item"><span style="font-size:11px;line-height:1">👍</span>Perfect</span>
             <span class="cal-legend-item"><span class="cal-dot" style="background:#10B981"></span>Complete</span>
             <span class="cal-legend-item"><span class="cal-dot amber"></span>진행 중(오늘)</span>
             <span class="cal-legend-item"><span class="cal-dot rose"></span>미달</span>
             <span class="cal-legend-item"><span class="cal-dot muted"></span>미학습</span>
+          </div>
+          <div class="cal-legend hidden" id="calTaskLegend">
+            <span class="cal-legend-item"><span class="task-cat-dot green on"></span>리얼</span>
+            <span class="cal-legend-item"><span class="task-cat-dot blue on"></span>영어</span>
+            <span class="cal-legend-item"><span class="task-cat-dot orange on"></span>수학</span>
+            <span class="cal-legend-item"><span class="task-cat-dot yellow on"></span>언어</span>
+            <span class="cal-legend-item">★ 리얼+영어 완료</span>
           </div>
         </div>
 
@@ -7748,6 +7799,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           <div id="detailWordList" class="word-list" style="margin-top:12px"></div>
           <p id="detailEmptyMsg" class="brand-sub" style="text-align:center;padding:16px 0">이 날의 학습 기록이 없어요.</p>
         </div>
+
+        <div class="card hidden" id="taskPanelCard"></div>
       </section>
 
       <!-- Screen 6: Word Search / Dictionary -->
@@ -10771,7 +10824,264 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         }
       }
 
+
+      // === 학습 달력 과제 모드 ===
+      var logMode = "english"; // "english" | "task"
+      var TASK_FIELDS = ["real_live","real_gv_writing","real_gv_speaking","real_word_study","english_focus","math_prism","math_kma","math_sen","math_didimdol","math_preview","language_diary","language_reading"];
+      var taskLogs = {};
+      var taskLogsDirty = {};
+      var taskLogsSyncState = "local"; // local | syncing | synced | offline
+      var taskLogsFetchAttemptedAt = 0;
+
+      function taskEnv() { return (window.__VOCAB_ENV__ === "test") ? "test" : "prod"; }
+      function taskCacheKey() { return "seoho_vocab_task_logs_" + taskEnv(); }
+      function emptyTaskDay() {
+        var out = {};
+        TASK_FIELDS.forEach(function (f) { out[f] = false; });
+        return out;
+      }
+      function normalizeTaskDay(raw) {
+        var out = emptyTaskDay();
+        if (raw && typeof raw === "object") {
+          TASK_FIELDS.forEach(function (f) { out[f] = raw[f] === true || raw[f] === "Y"; });
+        }
+        return out;
+      }
+      function loadTaskCache() {
+        try {
+          var parsed = JSON.parse(localStorage.getItem(taskCacheKey()) || "{}");
+          taskLogs = {};
+          taskLogsDirty = {};
+          if (parsed && parsed.logs && typeof parsed.logs === "object") {
+            Object.keys(parsed.logs).forEach(function (k) { taskLogs[k] = normalizeTaskDay(parsed.logs[k]); });
+          }
+          if (parsed && parsed.dirty && typeof parsed.dirty === "object") taskLogsDirty = parsed.dirty;
+        } catch (e) { taskLogs = {}; taskLogsDirty = {}; }
+      }
+      function saveTaskCache() {
+        try { localStorage.setItem(taskCacheKey(), JSON.stringify({ logs: taskLogs, dirty: taskLogsDirty })); } catch (e) {}
+      }
+      loadTaskCache();
+
+      function taskDay(dateKey) {
+        if (!taskLogs[dateKey]) taskLogs[dateKey] = emptyTaskDay();
+        return taskLogs[dateKey];
+      }
+      function realSatisfied(dateKey) {
+        var d = taskLogs[dateKey];
+        return Boolean(d && (d.real_live || d.real_gv_writing || d.real_gv_speaking || d.real_word_study));
+      }
+      function englishTaskDone(dateKey) {
+        var d = taskLogs[dateKey];
+        return Boolean(d && d.english_focus);
+      }
+      function mathAnyOn(dateKey) {
+        var d = taskLogs[dateKey];
+        return Boolean(d && (d.math_prism || d.math_kma || d.math_sen || d.math_didimdol || d.math_preview));
+      }
+      function languageAnyOn(dateKey) {
+        var d = taskLogs[dateKey];
+        return Boolean(d && (d.language_diary || d.language_reading));
+      }
+      function dateKeyOf(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function addDaysKey(dateKey, days) {
+        var d = parseLocalDate(dateKey) || new Date();
+        d.setDate(d.getDate() + days);
+        return dateKeyOf(d);
+      }
+      function weekRange(dateKey, startDow) {
+        var d = parseLocalDate(dateKey) || new Date();
+        var offset = (d.getDay() - startDow + 7) % 7;
+        var start = addDaysKey(dateKey, -offset);
+        return { start: start, end: addDaysKey(start, 6) };
+      }
+      function mathWeekRange(dateKey) { return weekRange(dateKey, 2); } // 화-월
+      function languageWeekRange(dateKey) { return weekRange(dateKey, 1); } // 월-일
+      function shortDateLabel(dateKey) {
+        var d = parseLocalDate(dateKey);
+        if (!d) return dateKey;
+        var wd = ["일","월","화","수","목","금","토"][d.getDay()];
+        return (d.getMonth() + 1) + "월 " + d.getDate() + "일(" + wd + ")";
+      }
+      function rangeLabel(range) {
+        return shortDateLabel(range.start) + "–" + shortDateLabel(range.end);
+      }
+      function taskDatesInRange(field, range) {
+        var out = [];
+        for (var i = 0; i < 7; i++) {
+          var k = addDaysKey(range.start, i);
+          if (taskLogs[k] && taskLogs[k][field]) out.push(k);
+        }
+        return out;
+      }
+
+      function pushTaskDay(dateKey) {
+        var run = window.google && window.google.script && window.google.script.run;
+        if (!run || typeof run.saveTaskLog !== "function") {
+          taskLogsDirty[dateKey] = true;
+          taskLogsSyncState = "offline";
+          saveTaskCache();
+          return;
+        }
+        taskLogsSyncState = "syncing";
+        try {
+          run.withSuccessHandler(function (res) {
+            if (res && res.ok) {
+              delete taskLogsDirty[dateKey];
+              taskLogsSyncState = Object.keys(taskLogsDirty).length ? "offline" : "synced";
+            } else {
+              taskLogsDirty[dateKey] = true;
+              taskLogsSyncState = "offline";
+            }
+            saveTaskCache();
+            if (logMode === "task" && !$("screenLog").classList.contains("hidden")) renderTaskPanel(calSelectedDate);
+          }).withFailureHandler(function () {
+            taskLogsDirty[dateKey] = true;
+            taskLogsSyncState = "offline";
+            saveTaskCache();
+            if (logMode === "task" && !$("screenLog").classList.contains("hidden")) renderTaskPanel(calSelectedDate);
+          }).saveTaskLog({ env: taskEnv(), date: dateKey, values: normalizeTaskDay(taskLogs[dateKey]) });
+        } catch (e) {
+          taskLogsDirty[dateKey] = true;
+          taskLogsSyncState = "offline";
+          saveTaskCache();
+        }
+      }
+      function fetchTaskLogs(force) {
+        var now = Date.now();
+        if (!force && now - taskLogsFetchAttemptedAt < 30000) return;
+        taskLogsFetchAttemptedAt = now;
+        var run = window.google && window.google.script && window.google.script.run;
+        if (!run || typeof run.getTaskLogs !== "function") {
+          taskLogsSyncState = "offline";
+          return;
+        }
+        try {
+          run.withSuccessHandler(function (res) {
+            if (!res || !res.ok || !res.logs) { taskLogsSyncState = "offline"; return; }
+            var merged = {};
+            Object.keys(res.logs).forEach(function (k) { merged[k] = normalizeTaskDay(res.logs[k]); });
+            Object.keys(taskLogsDirty).forEach(function (k) {
+              if (taskLogs[k]) merged[k] = normalizeTaskDay(taskLogs[k]);
+            });
+            taskLogs = merged;
+            taskLogsSyncState = Object.keys(taskLogsDirty).length ? "offline" : "synced";
+            saveTaskCache();
+            Object.keys(taskLogsDirty).slice().forEach(function (k) { pushTaskDay(k); });
+            if (!$("screenLog").classList.contains("hidden")) renderLogScreen();
+          }).withFailureHandler(function () {
+            taskLogsSyncState = "offline";
+            if (logMode === "task" && !$("screenLog").classList.contains("hidden")) renderTaskPanel(calSelectedDate);
+          }).getTaskLogs(taskEnv());
+        } catch (e) { taskLogsSyncState = "offline"; }
+      }
+      function setTaskField(dateKey, field, value) {
+        var day = taskDay(dateKey);
+        day[field] = Boolean(value);
+        taskLogsDirty[dateKey] = true;
+        saveTaskCache();
+        renderLogScreen();
+        pushTaskDay(dateKey);
+      }
+
+      function taskGroupStyle(color, soft, dark) {
+        return 'style="--cat:' + color + ';--cat-soft:' + soft + ';--cat-dark:' + dark + '"';
+      }
+      function taskItemHtml(field, name, sub, pill, done) {
+        return '<button class="task-item' + (done ? ' done' : '') + '" type="button" data-task-field="' + field + '">'
+          + '<span class="task-check">' + (done ? '✓' : '') + '</span>'
+          + '<span class="task-item-main"><span class="task-item-name">' + name + '</span><div class="task-item-sub">' + sub + '</div></span>'
+          + '<span class="task-pill">' + pill + '</span></button>';
+      }
+      function renderTaskPanel(dateKey) {
+        var card = $("taskPanelCard");
+        if (!card) return;
+        var day = taskDay(dateKey);
+        var realOk = realSatisfied(dateKey);
+        var engOk = englishTaskDone(dateKey);
+        var score = (realOk ? 1 : 0) + (engOk ? 1 : 0);
+        var mw = mathWeekRange(dateKey);
+        var lw = languageWeekRange(dateKey);
+        var syncText = taskLogsSyncState === "synced" ? "서버 동기화됨"
+          : taskLogsSyncState === "syncing" ? "서버에 저장 중…"
+          : "이 기기에 저장됨 · 서버 연결되면 자동 동기화";
+        var html = '<div class="task-panel-head"><div>'
+          + '<h3 class="task-panel-title">' + shortDateLabel(dateKey) + ' 과제' + (dateKey === getTodayStr() ? ' · 오늘' : '') + '</h3>'
+          + '<p class="task-panel-sub">수학 ' + rangeLabel(mw) + ' · 언어 ' + rangeLabel(lw) + '<br>' + syncText + '</p></div>'
+          + '<div class="task-score"><b>' + score + ' / 2</b>오늘 필수</div></div>'
+          + '<div class="task-progress"><i style="width:' + (score * 50) + '%"></i></div>';
+
+        html += '<div class="task-group" ' + taskGroupStyle("#22C55E", "#F0FDF4", "#15803D") + '>'
+          + '<div class="task-group-title"><span>리얼 아카데미<small>LIVE를 하면 나머지는 안 해도 돼요.<br>LIVE를 안 하면 아래 3개 중 1개 이상 해요.</small></span>'
+          + '<span class="task-group-status">' + (realOk ? "완료" : "아직") + '</span></div>'
+          + taskItemHtml("real_live", "LIVE", "비기너 30분 · 문법 50분", "하면 완료", day.real_live)
+          + taskItemHtml("real_gv_writing", "GV라이팅", "1시간", "택1 이상", day.real_gv_writing)
+          + taskItemHtml("real_gv_speaking", "GV스피킹", "라이브 안 한 날", "택1 이상", day.real_gv_speaking)
+          + taskItemHtml("real_word_study", "단어학습", "라이브 안 한 날", "택1 이상", day.real_word_study)
+          + '</div>';
+
+        html += '<div class="task-group" ' + taskGroupStyle("#3B82F6", "#EFF6FF", "#1D4ED8") + '>'
+          + '<div class="task-group-title"><span>영어<small>매일 해요.</small></span>'
+          + '<span class="task-group-status">' + (engOk ? "완료" : "아직") + '</span></div>'
+          + taskItemHtml("english_focus", "영어 집중 듣기/읽기", "매일", "매일", day.english_focus)
+          + '</div>';
+
+        var mathItems = [
+          ["math_prism", "프리즘+"], ["math_kma", "KMA"], ["math_sen", "센연산"],
+          ["math_didimdol", "디딤돌 개념"], ["math_preview", "예습과제"]
+        ];
+        var mathDoneCount = 0;
+        var mathHtml = "";
+        mathItems.forEach(function (item) {
+          var dates = taskDatesInRange(item[0], mw);
+          var done = dates.length > 0;
+          if (done) mathDoneCount += 1;
+          var sub = done
+            ? (dates[0] === dateKey ? "이 날짜에 체크했어요" : shortDateLabel(dates[0]) + "에 체크했어요")
+            : "이번 주 아직 안 했어요";
+          mathHtml += taskItemHtml(item[0], item[1], sub, "주 1회", done);
+        });
+        html += '<div class="task-group" ' + taskGroupStyle("#F97316", "#FFF7ED", "#C2410C") + '>'
+          + '<div class="task-group-title"><span>수학<small>' + rangeLabel(mw) + ' 화요일–월요일 · 화·목 학원 숙제<br>5개가 각각 한 번씩 체크되어야 해요.</small></span>'
+          + '<span class="task-group-status">' + mathDoneCount + ' / 5</span></div>'
+          + mathHtml + '</div>';
+
+        var langItems = [
+          ["language_diary", "일기", "주 2회", 2],
+          ["language_reading", "독서록", "주 1회", 1]
+        ];
+        html += '<div class="task-group" ' + taskGroupStyle("#EAB308", "#FEFCE8", "#A16207") + '>'
+          + '<div class="task-group-title"><span>언어<small>' + rangeLabel(lw) + ' 월요일–일요일 기준으로 세요.</small></span>'
+          + '<span class="task-group-status">주간</span></div>';
+        langItems.forEach(function (item) {
+          var dates = taskDatesInRange(item[0], lw);
+          var count = dates.length;
+          var complete = count >= item[3];
+          var sub = item[2] + (dates.length ? " · " + dates.map(shortDateLabel).join(", ") : "");
+          html += '<div class="task-item' + (complete ? ' done' : '') + '">'
+            + '<span class="task-check">' + (complete ? '✓' : '') + '</span>'
+            + '<span class="task-item-main"><span class="task-item-name">' + item[1] + '</span><div class="task-item-sub">' + sub + '</div></span>'
+            + '<span class="task-countctl"><button type="button" data-lang-minus="' + item[0] + '" aria-label="줄이기">−</button>'
+            + '<span class="task-count">' + count + ' / ' + item[3] + '</span>'
+            + '<button type="button" data-lang-plus="' + item[0] + '" data-lang-target="' + item[3] + '" aria-label="늘리기">+</button></span></div>';
+        });
+        html += '</div>';
+        card.innerHTML = html;
+      }
+
       function renderLogScreen() {
+        var isTaskMode = logMode === "task";
+        if ($("logModeEnglishBtn")) $("logModeEnglishBtn").classList.toggle("active", !isTaskMode);
+        if ($("logModeTaskBtn")) $("logModeTaskBtn").classList.toggle("active", isTaskMode);
+        if ($("logEnglishStats")) $("logEnglishStats").classList.toggle("hidden", isTaskMode);
+        if ($("logMilestoneWrap")) $("logMilestoneWrap").classList.toggle("hidden", isTaskMode);
+        if ($("calEnglishLegend")) $("calEnglishLegend").classList.toggle("hidden", isTaskMode);
+        if ($("calTaskLegend")) $("calTaskLegend").classList.toggle("hidden", !isTaskMode);
+        if ($("dayDetailCard")) $("dayDetailCard").classList.toggle("hidden", isTaskMode);
+        if ($("taskPanelCard")) $("taskPanelCard").classList.toggle("hidden", !isTaskMode);
+        if (isTaskMode) fetchTaskLogs(false);
         var curStreak = computeCurrentStreak();
         var bestStreak = computeLongestStreak();
         var monthSucc = computeMonthSuccess(calYear, calMonth);
@@ -10806,6 +11116,27 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           var cls = "cal-cell";
           var inner = '<span>' + day + '</span>';
 
+          if (isTaskMode) {
+            cls += " task-cell";
+            var mwCell = mathWeekRange(calSelectedDate);
+            if (key >= mwCell.start && key <= mwCell.end) cls += " math-week";
+            if (isFuture) cls += " future";
+            var cats = [
+              ["green", realSatisfied(key)],
+              ["blue", englishTaskDone(key)],
+              ["orange", mathAnyOn(key)],
+              ["yellow", languageAnyOn(key)]
+            ];
+            inner += '<span class="task-cat-dots">' + cats.map(function (c) {
+              return '<span class="task-cat-dot ' + c[0] + (c[1] ? ' on' : '') + '"></span>';
+            }).join("") + '</span>';
+            inner += '<span class="task-cal-star">' + ((cats[0][1] && cats[1][1]) ? "★" : "") + '</span>';
+            if (isToday) cls += " today";
+            if (isSelected) cls += " selected";
+            cells.push('<button type="button" class="' + cls + '" data-cal-date="' + key + '">' + inner + '</button>');
+            continue;
+          }
+
           var calTier = isFuture ? "none" : getDateGoalTier(key);
           if (isFuture) {
             cls += " future";
@@ -10837,7 +11168,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         }
 
         $("calGrid").innerHTML = cells.join("");
-        renderDayDetail(calSelectedDate);
+        if (isTaskMode) renderTaskPanel(calSelectedDate);
+        else renderDayDetail(calSelectedDate);
       }
 
 
@@ -12484,6 +12816,54 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         if (!btn) return;
         calSelectedDate = btn.getAttribute("data-cal-date");
         renderLogScreen();
+      });
+      if ($("logModeEnglishBtn")) $("logModeEnglishBtn").addEventListener("click", function () {
+        logMode = "english";
+        renderLogScreen();
+      });
+      if ($("logModeTaskBtn")) $("logModeTaskBtn").addEventListener("click", function () {
+        logMode = "task";
+        fetchTaskLogs(true);
+        renderLogScreen();
+      });
+      if ($("taskPanelCard")) $("taskPanelCard").addEventListener("click", function (e) {
+        var fieldBtn = e.target.closest ? e.target.closest("[data-task-field]") : null;
+        if (fieldBtn) {
+          var field = fieldBtn.getAttribute("data-task-field");
+          var isMath = field.indexOf("math_") === 0;
+          if (isMath) {
+            var mw = mathWeekRange(calSelectedDate);
+            var existing = taskDatesInRange(field, mw);
+            if (existing.length && existing[0] === calSelectedDate) {
+              setTaskField(calSelectedDate, field, false);
+            } else {
+              existing.forEach(function (k) {
+                taskDay(k)[field] = false;
+                taskLogsDirty[k] = true;
+                pushTaskDay(k);
+              });
+              setTaskField(calSelectedDate, field, true);
+            }
+          } else {
+            setTaskField(calSelectedDate, field, !taskDay(calSelectedDate)[field]);
+          }
+          return;
+        }
+        var plusBtn = e.target.closest ? e.target.closest("[data-lang-plus]") : null;
+        if (plusBtn) {
+          var pField = plusBtn.getAttribute("data-lang-plus");
+          var target = Number(plusBtn.getAttribute("data-lang-target") || 1);
+          var lw = languageWeekRange(calSelectedDate);
+          if (taskDatesInRange(pField, lw).length < target && !taskDay(calSelectedDate)[pField]) {
+            setTaskField(calSelectedDate, pField, true);
+          }
+          return;
+        }
+        var minusBtn = e.target.closest ? e.target.closest("[data-lang-minus]") : null;
+        if (minusBtn) {
+          var mField = minusBtn.getAttribute("data-lang-minus");
+          if (taskDay(calSelectedDate)[mField]) setTaskField(calSelectedDate, mField, false);
+        }
       });
       $("rewardSlotBtn").addEventListener("click", function () {
         showToast("슈퍼카·자동차 크롭 보상 퀴즈는 추후 연결될 예정이에요.", 3000);
