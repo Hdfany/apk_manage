@@ -5980,6 +5980,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .task-summary .c-math { color:#EA580C; font-weight:950; }
     .task-summary .c-language { color:#CA8A04; font-weight:950; }
     .task-progress { display:flex; gap:3px; margin:11px 0 4px; }
+    .task-car-reward-btn { width:100%; margin-top:10px; padding:13px; border:0; border-radius:15px; background:linear-gradient(100deg,#7C3AED,#C084FC,#F59E0B); background-size:200% 100%; animation:taskRibbonShimmer 2.6s linear infinite; color:#fff; font-family:inherit; font-size:15px; font-weight:950; cursor:pointer; box-shadow:0 6px 16px rgba(124,58,237,.35); }
     .task-progress i { flex:1; height:8px; border-radius:999px; background:#E2E8F0; transition:background .25s; }
     .task-progress i.on.green { background:#22C55E; }
     .task-progress i.on.blue { background:#3B82F6; }
@@ -9630,6 +9631,20 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           }
         }
 
+        if (typeof dailyRequiredComplete === "function" && dailyRequiredComplete(getTodayStr())) {
+          var taskCarBtn = $("homeCarQuizRewardBtn");
+          var taskCarPill = $("homeCarQuizRemainingPill");
+          var taskCarRem = (typeof getCarQuizRemainingToday === "function") ? getCarQuizRemainingToday() : 0;
+          var taskCarAvail = (typeof hasAvailableCarQuiz === "function") ? hasAvailableCarQuiz() : false;
+          if (taskCarBtn && taskCarRem > 0 && taskCarAvail) {
+            taskCarBtn.classList.remove("hidden");
+            if (taskCarPill && !window.__DEV_FORCE_CAR_QUIZ__) taskCarPill.textContent = "남은 " + taskCarRem + "/3";
+          } else if (taskCarRem > 0 && !taskCarAvail && typeof fetchCarQuizData === "function") {
+            window._carQuizFetchAttemptedForEnv = window._carQuizFetchAttemptedForEnv || {};
+            if (!window._carQuizFetchAttemptedForEnv[getActiveCarQuizEnv()]) fetchCarQuizData();
+          }
+        }
+
         var todayBadge = $("navTodayBadge");
         if (todayBadge) {
           var displayCount = (typeof getTodaySolvedIdsReverse === "function") ? getTodaySolvedIdsReverse().length : (log && Array.isArray(log.solvedIds) ? dedupeValidIds(log.solvedIds).length : 0);
@@ -11068,6 +11083,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             saveTaskCache();
             Object.keys(taskLogsDirty).slice().forEach(function (k) { pushTaskDay(k); });
             if (!$("screenLog").classList.contains("hidden")) renderLogScreen();
+            if (typeof updateTodayGoalStatusUI === "function") updateTodayGoalStatusUI();
           }).withFailureHandler(function () {
             taskLogsSyncState = "offline";
             if (logMode === "task" && !$("screenLog").classList.contains("hidden")) renderTaskPanel(calSelectedDate);
@@ -11081,6 +11097,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         taskLogsDirty[dateKey] = true;
         saveTaskCache();
         renderLogScreen();
+        if (typeof updateTodayGoalStatusUI === "function") updateTodayGoalStatusUI();
         pushTaskDay(dateKey);
       }
 
@@ -11142,7 +11159,10 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           + '<div class="task-progress" aria-label="오늘 필수 진행">'
           + '<i class="green' + (realOk ? ' on' : '') + '"></i>'
           + '<i class="blue' + (engOk ? ' on' : '') + '"></i>'
-          + '<i class="orange' + (mathTodayOk ? ' on' : '') + '"></i></div>';
+          + '<i class="orange' + (mathTodayOk ? ' on' : '') + '"></i></div>'
+          + (dateKey === getTodayStr() && score >= 3
+              ? '<button type="button" class="task-car-reward-btn" data-task-car-reward="1">🏎️ 오늘 과제 완료! 자동차 퀴즈 보상</button>'
+              : '');
 
         html += '<div class="task-group" ' + taskGroupStyle("#22C55E", "#F0FDF4", "#15803D") + '>'
           + '<div class="task-group-title"><span>리얼 아카데미<small>LIVE를 하면 나머지는 안 해도 돼요.<br>LIVE를 안 하면 아래 3개 중 1개 이상 해요.</small></span>'
@@ -12977,6 +12997,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         renderLogScreen();
       });
       if ($("taskPanelCard")) $("taskPanelCard").addEventListener("click", function (e) {
+        var rewardBtn = e.target.closest ? e.target.closest("[data-task-car-reward]") : null;
+        if (rewardBtn) { if (typeof startCarQuiz === "function") startCarQuiz(); return; }
         var fieldBtn = e.target.closest ? e.target.closest("[data-task-field]") : null;
         if (fieldBtn) {
           var field = fieldBtn.getAttribute("data-task-field");
