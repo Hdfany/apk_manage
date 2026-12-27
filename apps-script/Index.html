@@ -5962,7 +5962,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .task-panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
     .task-panel-title { margin:0; font-size:16px; font-weight:950; color:var(--ink); }
     .task-panel-sub { margin:3px 0 0; font-size:12px; color:var(--muted); font-weight:700; line-height:1.45; }
-    .task-score { min-width:72px; text-align:center; padding:7px 8px; border-radius:13px; background:var(--surface); border:1px solid var(--line); font-size:12px; font-weight:950; color:var(--muted); }
+    .task-scores { display:flex; gap:6px; flex-shrink:0; }
+    .task-score { min-width:64px; text-align:center; padding:7px 7px; border-radius:13px; background:var(--surface); border:1px solid var(--line); font-size:11.5px; font-weight:950; color:var(--muted); }
     .task-score b { display:block; font-size:17px; color:var(--ink); }
     .task-summary { margin-top:7px; font-size:12px; font-weight:700; color:var(--muted); line-height:1.55; }
     .task-summary-title { color:var(--ink); font-weight:950; }
@@ -10923,7 +10924,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var start = addDaysKey(dateKey, -offset);
         return { start: start, end: addDaysKey(start, 6) };
       }
-      function mathWeekRange(dateKey) { return weekRange(dateKey, 2); } // 화-월
+      function mathWeekRange(dateKey) { return weekRange(dateKey, 1); } // 월-일 (언어와 동일)
       function languageWeekRange(dateKey) { return weekRange(dateKey, 1); } // 월-일
       function shortDateLabel(dateKey) {
         var d = parseLocalDate(dateKey);
@@ -11035,14 +11036,21 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var day = taskDay(dateKey);
         var realOk = realSatisfied(dateKey);
         var engOk = englishTaskDone(dateKey);
-        var mathTodayOk = mathAnyOn(dateKey);
-        var score = (realOk ? 1 : 0) + (engOk ? 1 : 0) + (mathTodayOk ? 1 : 0);
         var mw = mathWeekRange(dateKey);
         var lw = languageWeekRange(dateKey);
         var mathItems = [
           ["math_prism", "프리즘+"], ["math_kma", "KMA"], ["math_sen", "센연산"],
           ["math_didimdol", "디딤돌 개념"], ["math_preview", "예습과제"]
         ];
+        var mathWeeklyDoneCount = mathItems.filter(function (item) {
+          return taskDatesInRange(item[0], mw).length > 0;
+        }).length;
+        var mathWeeklyComplete = mathWeeklyDoneCount >= 5;
+        var languageWeeklyComplete = taskCountInRange("language_diary", lw) >= 2
+          && taskCountInRange("language_reading", lw) >= 1;
+        var weeklyScore = (mathWeeklyComplete ? 1 : 0) + (languageWeeklyComplete ? 1 : 0);
+        var mathTodayOk = mathAnyOn(dateKey) || mathWeeklyComplete;
+        var score = (realOk ? 1 : 0) + (engOk ? 1 : 0) + (mathTodayOk ? 1 : 0);
         var dailyRemaining = [];
         if (!realOk) dailyRemaining.push("리얼");
         if (!engOk) dailyRemaining.push("영어");
@@ -11064,7 +11072,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var html = '<div class="task-panel-head"><div>'
           + '<h3 class="task-panel-title">' + shortDateLabel(dateKey) + ' 과제' + (dateKey === getTodayStr() ? ' · 오늘' : '') + '</h3>'
           + summaryHtml + '</div>'
-          + '<div class="task-score"><b>' + score + ' / 3</b>오늘 필수</div></div>'
+          + '<div class="task-scores"><div class="task-score"><b>' + score + ' / 3</b>오늘 필수</div>'
+          + '<div class="task-score"><b>' + weeklyScore + ' / 2</b>주간 필수</div></div></div>'
           + '<div class="task-progress" aria-label="오늘 필수 진행">'
           + '<i class="green' + (realOk ? ' on' : '') + '"></i>'
           + '<i class="blue' + (engOk ? ' on' : '') + '"></i>'
@@ -11097,7 +11106,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           mathHtml += taskItemHtml(item[0], item[1], sub, "주 1회", done);
         });
         html += '<div class="task-group" ' + taskGroupStyle("#F97316", "#FFF7ED", "#C2410C") + '>'
-          + '<div class="task-group-title"><span>수학<small>' + rangeLabel(mw) + ' 화요일–월요일 · 화·목 학원 숙제<br>5개가 각각 한 번씩 체크되어야 해요.</small></span>'
+          + '<div class="task-group-title"><span>수학<small>' + rangeLabel(mw) + ' 월요일–일요일 · 화·목 학원 숙제<br>5개가 각각 한 번씩 체크되어야 해요.</small></span>'
           + '<span class="task-group-status">' + mathDoneCount + ' / 5</span></div>'
           + mathHtml + '</div>';
 
