@@ -5955,6 +5955,9 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     .task-streak-flame svg { width:17px; height:21px; display:block; transform-origin:center bottom; animation:streakFlameFlicker 1.25s ease-in-out infinite; }
     .task-streak-flame b { position:absolute; top:60%; left:50%; transform:translate(-50%,-50%); color:#fff; font-size:8.5px; font-weight:900; line-height:1; text-shadow:0 1px 2px rgba(127,29,29,.95); font-variant-numeric:tabular-nums; }
     .cal-cell.task-cell.math-week { border-color:#FDBA74; }
+    .cal-cell.task-cell.weekly-complete-cell { border-color:#B45309; background:linear-gradient(180deg,rgba(245,158,11,.14),var(--surface)); }
+    @keyframes taskRibbonShimmer { 0% { background-position:-200% 0; } 100% { background-position:200% 0; } }
+    .task-week-ribbon { grid-column:1 / -1; display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 8px; border-radius:999px; background:linear-gradient(100deg,#92400E,#F59E0B,#FDE68A,#F59E0B,#92400E); background-size:200% 100%; animation:taskRibbonShimmer 2.6s linear infinite; color:#451A03; font-size:12px; font-weight:950; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .cal-cell.task-cell.future { opacity:.55; cursor:pointer; }
     .task-cat-dots { display:flex; justify-content:center; align-items:center; gap:3px; min-height:11px; margin-top:2px; }
     .task-cat-dot { width:8px; height:8px; border-radius:999px; background:#CBD5E1; opacity:.45; }
@@ -10985,6 +10988,12 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var range = mathWeekRange(dateKey);
         return TASK_MATH_FIELDS.every(function (field) { return taskDatesInRange(field, range).length > 0; });
       }
+      function weeklyRequiredComplete(dateKey) {
+        var range = languageWeekRange(dateKey);
+        return mathWeeklyCompleteFor(dateKey)
+          && taskCountInRange("language_diary", range) >= 2
+          && taskCountInRange("language_reading", range) >= 1;
+      }
       function dailyRequiredComplete(dateKey) {
         return realSatisfied(dateKey) && englishTaskDone(dateKey)
           && (mathAnyOn(dateKey) || mathWeeklyCompleteFor(dateKey));
@@ -11223,6 +11232,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var todayKey = getTodayStr();
         var logs = appState.dailyLogs || {};
         var cells = [];
+        var insertedRibbons = 0;
 
         for (var blank = 0; blank < firstDay; blank++) {
           cells.push('<div class="cal-cell empty"></div>');
@@ -11263,9 +11273,17 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               + cats.map(function (c) {
                 return '<span class="task-cat-dot ' + c[0] + (c[1] ? ' on' : '') + '"></span>';
               }).join("") + '</span>';
+            if (weeklyRequiredComplete(key)) cls += " weekly-complete-cell";
             if (isToday) cls += " today";
             if (isSelected) cls += " selected";
             cells.push('<button type="button" class="' + cls + '" data-cal-date="' + key + '">' + inner + '</button>');
+            if (new Date(calYear, calMonth, day).getDay() === 1 && weeklyRequiredComplete(key)) {
+              var wkRange = languageWeekRange(key);
+              var effectiveLen = cells.length + insertedRibbons * 6;
+              var rowStart = cells.length - 1 - ((effectiveLen - 1) % 7);
+              cells.splice(rowStart, 0, '<div class="task-week-ribbon">🏆 ' + rangeLabel(wkRange) + ' 주간 필수 완료!</div>');
+              insertedRibbons += 1;
+            }
             continue;
           }
 
