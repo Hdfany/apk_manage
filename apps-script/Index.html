@@ -5893,6 +5893,59 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       }
     }
 
+    /* 반짝 집중 시간 (focus timer) */
+    .focus-options { display:flex; gap:7px; margin:0 0 13px; }
+    .focus-toggle { flex:1; padding:9px 4px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--muted); font-family:inherit; font-size:12px; font-weight:900; cursor:pointer; }
+    .focus-toggle.on { color:#2563EB; border-color:#93C5FD; background:#EFF6FF; }
+    .focus-label { font-size:12px; font-weight:900; color:var(--muted); margin:13px 0 7px; }
+    .focus-chips { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+    .focus-chip, .focus-style-btn, .focus-ctl { appearance:none; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-family:inherit; cursor:pointer; }
+    .focus-chip { padding:9px 2px; border-radius:12px; font-size:13px; font-weight:900; }
+    .focus-chip.active { background:#2563EB; border-color:#2563EB; color:#fff; }
+    .focus-custom { display:none; align-items:center; gap:9px; margin-top:9px; padding:10px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+    .focus-custom.show { display:flex; }
+    .focus-custom input[type="range"] { flex:1; accent-color:#2563EB; }
+    .focus-step { width:34px; height:34px; border-radius:999px; border:1px solid var(--line); background:#EFF6FF; color:#1D4ED8; font-size:18px; font-weight:900; cursor:pointer; }
+    .focus-custom-val { min-width:52px; text-align:center; font-weight:900; }
+    .focus-styles { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .focus-style-btn { padding:8px 2px; border-radius:12px; font-size:12px; font-weight:900; }
+    .focus-style-btn.active { border-color:#2563EB; color:#2563EB; box-shadow:inset 0 0 0 1px #2563EB; }
+    .focus-stage { margin-top:12px; padding:16px 12px 13px; border:1px solid var(--line); border-radius:20px; background:var(--surface); text-align:center; overflow:hidden; }
+    .focus-visual { height:182px; display:flex; align-items:center; justify-content:center; }
+    .focus-count { font-size:43px; font-weight:950; font-variant-numeric:tabular-nums; line-height:1; color:var(--ink); }
+    .focus-count.basic { font-size:74px; }
+    .focus-status { margin-top:6px; font-size:13px; font-weight:800; color:var(--muted); }
+    .focus-progress { height:8px; margin:13px 4px 0; border-radius:999px; background:#E2E8F0; overflow:hidden; }
+    .focus-bar { height:100%; width:0; background:#2563EB; transition:width .2s linear; }
+    .focus-controls { display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:7px; margin-top:12px; }
+    .focus-ctl { padding:12px 4px; border-radius:14px; font-size:14px; font-weight:950; }
+    .focus-ctl.primary { background:#2563EB; border-color:#2563EB; color:#fff; }
+    .focus-done { display:none; margin-top:11px; padding:12px; border-radius:15px; background:#FFFBEB; border:1px solid #FDE68A; font-weight:900; color:#92400E; }
+    .focus-done.show { display:block; }
+    .focus-done small { display:block; margin-top:3px; color:var(--muted); }
+    .focus-alarm-stop { display:none; width:100%; margin-top:10px; padding:12px; border:0; border-radius:13px; background:#E11D48; color:#fff; font-family:inherit; font-size:15px; font-weight:950; cursor:pointer; }
+    .focus-alarm-stop.show { display:block; }
+    .focus-stars { display:grid; grid-template-columns:repeat(5,42px); gap:8px; justify-content:center; }
+    .focus-star { font-size:38px; line-height:1; color:#E2E8F0; }
+    .focus-star.on { color:#F59E0B; }
+    .focus-rainbow { width:230px; height:150px; position:relative; }
+    .focus-arc { position:absolute; left:50%; bottom:8px; transform:translateX(-50%); border-radius:999px 999px 0 0; border:13px solid transparent; border-bottom:0; opacity:.18; }
+    .focus-a1{width:220px;height:110px;border-color:#FCA5A5}.focus-a2{width:188px;height:94px;border-color:#FDBA74}.focus-a3{width:156px;height:78px;border-color:#FDE68A}.focus-a4{width:124px;height:62px;border-color:#86EFAC}.focus-a5{width:92px;height:46px;border-color:#93C5FD}
+    .focus-arc.on { opacity:1; }
+    .focus-cloud { position:absolute; bottom:0; width:58px; height:28px; border-radius:999px; background:#F1F5F9; border:1px solid var(--line); }
+    :root[data-theme="dark"] .focus-toggle.on { background:#172554; color:#93C5FD; border-color:#2563EB; }
+    :root[data-theme="dark"] .focus-step { background:#172554; color:#93C5FD; }
+    :root[data-theme="dark"] .focus-progress { background:#27272A; }
+    :root[data-theme="dark"] .focus-star { color:#3F3F46; }
+    :root[data-theme="dark"] .focus-cloud { background:#27272A; }
+    @media (max-width:380px) {
+      .focus-chips { grid-template-columns:repeat(3,1fr); }
+      .focus-styles { grid-template-columns:repeat(2,1fr); }
+      .focus-count { font-size:38px; }
+      .focus-count.basic { font-size:62px; }
+      .focus-toggle { font-size:11px; }
+    }
+
     /* ==== Mobile Narrow Viewport & Large Font Safety (Galaxy S24 / 320px~360px) ==== */
     html, body {
       overflow-x: hidden;
@@ -7322,6 +7375,23 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             </div>
             <span class="home-log-arrow">›</span>
           </button>
+
+          <button id="homeFocusTimerBtn" type="button" class="home-log-btn btn-press">
+            <div class="home-log-left">
+              <span class="home-log-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 2h4"></path>
+                  <path d="M12 6v6l4 2"></path>
+                  <circle cx="12" cy="14" r="8"></circle>
+                </svg>
+              </span>
+              <div>
+                <p class="home-log-title">반짝 집중 시간</p>
+                <p class="home-log-sub">타이머가 끝날 때까지 딱 이것만 해볼까요?</p>
+              </div>
+            </div>
+            <span class="home-log-arrow">›</span>
+          </button>
         </div>
 
       </section>
@@ -7704,6 +7774,44 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           <div id="searchHistoryRow" class="search-history-row hidden"></div>
         </div>
         <div id="searchResultList" class="word-list"></div>
+      </section>
+
+      <!-- Screen 7: 반짝 집중 시간 -->
+      <section id="screenFocus" class="screen hidden">
+        <div class="card">
+          <div class="quiz-top-row" style="margin-bottom:6px;align-items:center">
+            <h2 class="hero-title" style="font-size:22px;font-weight:900;letter-spacing:-0.025em;margin:0">반짝 집중 시간</h2>
+            <span class="tier-pill tier-custom">목표 타이머</span>
+          </div>
+          <p class="brand-sub" style="margin-top:4px">타이머가 끝날 때까지 딱 이것만 해볼까요?</p>
+          <div class="focus-options">
+            <button class="focus-toggle on" id="focusSoundBtn" type="button">알람 소리 켜짐</button>
+            <button class="focus-toggle on" id="focusVibeBtn" type="button">진동 켜짐</button>
+            <button class="focus-toggle" id="focusDemoBtn" type="button">10초 체험</button>
+          </div>
+          <div class="focus-label">집중 시간</div>
+          <div class="focus-chips" id="focusDurationChips"></div>
+          <div class="focus-custom" id="focusCustomBox">
+            <button class="focus-step" id="focusMinusBtn" type="button" aria-label="1분 줄이기">−</button>
+            <input id="focusCustomRange" type="range" min="1" max="60" step="1" value="15" aria-label="직접 설정 시간">
+            <button class="focus-step" id="focusPlusBtn" type="button" aria-label="1분 늘리기">+</button>
+            <div class="focus-custom-val" id="focusCustomVal">15분</div>
+          </div>
+          <div class="focus-label">그림 스타일</div>
+          <div class="focus-styles" id="focusStyleBtns"></div>
+          <div class="focus-stage">
+            <div class="focus-visual" id="focusVisual"></div>
+            <div class="focus-count" id="focusCount">10:00</div>
+            <div class="focus-status" id="focusStatus">준비됐으면 시작해요</div>
+            <div class="focus-progress" id="focusProgress"><div class="focus-bar" id="focusBar"></div></div>
+            <div class="focus-done" id="focusDoneBox">완료! 정말 잘했어요 🎉<small>알람을 끄고 5분 쉬어볼까요?</small><button class="focus-alarm-stop" id="focusAlarmStopBtn" type="button">알람 끄기</button></div>
+          </div>
+          <div class="focus-controls">
+            <button class="focus-ctl primary" id="focusStartBtn" type="button">시작하기</button>
+            <button class="focus-ctl" id="focusPauseBtn" type="button">잠깐 멈춤</button>
+            <button class="focus-ctl" id="focusResetBtn" type="button">처음부터</button>
+          </div>
+        </div>
       </section>
       <div id="completeAlertOverlay" class="complete-alert-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="completeAlertTitle">
       <div class="complete-alert-card">
@@ -8431,11 +8539,11 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         closeScopeSheet();
         var prevScreen = currentScreenName;
 
-        ["screenHome", "screenQuiz", "screenSummary", "screenReview", "screenToday", "screenLog", "screenSearch"].forEach(function (id) {
+        ["screenHome", "screenQuiz", "screenSummary", "screenReview", "screenToday", "screenLog", "screenSearch", "screenFocus"].forEach(function (id) {
           var node = $(id);
           if (node) node.classList.add("hidden");
         });
-        var map = { home: "screenHome", quiz: "screenQuiz", summary: "screenSummary", review: "screenReview", today: "screenToday", log: "screenLog", search: "screenSearch" };
+        var map = { home: "screenHome", quiz: "screenQuiz", summary: "screenSummary", review: "screenReview", today: "screenToday", log: "screenLog", search: "screenSearch", focus: "screenFocus" };
         var target = $(map[name]);
         if (target) target.classList.remove("hidden");
 
@@ -8464,6 +8572,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         if (name === "review") renderReviewList();
         if (name === "log") { renderLogScreen(); setTimeout(function(){ try{ if(document.activeElement) document.activeElement.blur(); window.scrollTo(0,0); }catch(e){} }, 50); }
         if (name === "search" && typeof renderSearchScreen === "function") renderSearchScreen();
+        if (name === "focus" && typeof renderFocusTimer === "function") renderFocusTimer();
         if (typeof resetFloatingActions === "function") resetFloatingActions();
         try { window.scrollTo(0, 0); } catch (e) {}
       }
@@ -13063,6 +13172,300 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           setFloatingState(false);
         });
       }
+
+
+      // === 반짝 집중 시간 (focus timer) ===
+      var FOCUS_PREF_KEY = "seoho_vocab_focus_timer_pref";
+      var focusState = {
+        minutes: 10, customMinutes: 15, style: "classic",
+        remaining: 600, total: 600, running: false, done: false,
+        sound: true, vibe: true, customOpen: false, alarming: false, endAt: 0
+      };
+      try {
+        var focusPref = JSON.parse(localStorage.getItem(FOCUS_PREF_KEY) || "{}");
+        if ([5,10,20,30].indexOf(focusPref.minutes) !== -1) focusState.minutes = focusPref.minutes;
+        if (focusPref.customMinutes >= 1 && focusPref.customMinutes <= 60) focusState.customMinutes = focusPref.customMinutes;
+        if (["basic","classic","hourglass","ring","stars","rainbow"].indexOf(focusPref.style) !== -1) focusState.style = focusPref.style;
+        if (typeof focusPref.sound === "boolean") focusState.sound = focusPref.sound;
+        if (typeof focusPref.vibe === "boolean") focusState.vibe = focusPref.vibe;
+        focusState.customOpen = Boolean(focusPref.customOpen);
+        var focusStartMinutes = focusState.customOpen ? focusState.customMinutes : focusState.minutes;
+        focusState.total = focusStartMinutes * 60;
+        focusState.remaining = focusState.total;
+      } catch (focusPrefErr) {}
+      var focusTimerId = null;
+      var focusAlarmId = null;
+      var focusAudioCtx = null;
+      var focusWakeLock = null;
+
+      function saveFocusPref() {
+        try {
+          localStorage.setItem(FOCUS_PREF_KEY, JSON.stringify({
+            minutes: focusState.minutes, customMinutes: focusState.customMinutes,
+            style: focusState.style, sound: focusState.sound, vibe: focusState.vibe,
+            customOpen: focusState.customOpen
+          }));
+        } catch (e) {}
+      }
+      function fmtFocus(sec) {
+        sec = Math.max(0, Math.ceil(sec));
+        return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+      }
+      function focusProgress() {
+        return focusState.total ? 1 - (focusState.remaining / focusState.total) : 0;
+      }
+      function focusPolar(r, deg) {
+        var rad = (deg - 90) * Math.PI / 180;
+        return [84 + r * Math.cos(rad), 84 + r * Math.sin(rad)];
+      }
+      function focusClassicHTML() {
+        var sec = focusState.remaining % 60;
+        if (focusState.remaining > 0 && sec === 0) sec = 60;
+        var angle = sec / 60 * 360;
+        var start = focusPolar(68, 0), end = focusPolar(68, angle), hand = focusPolar(62, angle);
+        var large = angle > 180 ? 1 : 0;
+        var wedge = angle >= 359.9
+          ? '<circle cx="84" cy="84" r="68" fill="#2563EB" opacity=".16"/>'
+          : (angle > 0 ? '<path d="M84 84 L' + start[0].toFixed(1) + ' ' + start[1].toFixed(1) + ' A68 68 0 ' + large + ' 1 ' + end[0].toFixed(1) + ' ' + end[1].toFixed(1) + ' Z" fill="#2563EB" opacity=".16"/>' : '');
+        var ticks = "";
+        for (var i = 0; i < 60; i++) {
+          var major = i % 5 === 0;
+          var a = focusPolar(major ? 61 : 65, i * 6), b = focusPolar(68, i * 6);
+          ticks += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="#94A3B8" stroke-width="' + (major ? 2.4 : 1) + '" opacity="' + (major ? .9 : .5) + '"/>';
+        }
+        return '<svg width="172" height="172" viewBox="0 0 168 168" role="img" aria-label="초침만 있는 클래식 시계">'
+          + '<circle cx="84" cy="84" r="76" fill="var(--surface)" stroke="var(--line)" stroke-width="5"/>' + wedge + ticks
+          + '<text x="84" y="31" text-anchor="middle" font-size="15" font-weight="900" fill="var(--ink)">12</text>'
+          + '<text x="139" y="90" text-anchor="middle" font-size="15" font-weight="900" fill="var(--ink)">3</text>'
+          + '<text x="84" y="149" text-anchor="middle" font-size="15" font-weight="900" fill="var(--ink)">6</text>'
+          + '<text x="29" y="90" text-anchor="middle" font-size="15" font-weight="900" fill="var(--ink)">9</text>'
+          + '<line x1="84" y1="84" x2="' + hand[0].toFixed(1) + '" y2="' + hand[1].toFixed(1) + '" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round"/>'
+          + '<circle cx="84" cy="84" r="6" fill="#E11D48"/><circle cx="84" cy="84" r="2.5" fill="var(--surface)"/></svg>';
+      }
+      function focusVisualHTML() {
+        var p = focusProgress(), pct = Math.round(p * 100);
+        if (focusState.style === "basic") return '<div style="font-size:15px;font-weight:900;color:var(--muted)">남은 시간</div>';
+        if (focusState.style === "classic") return focusClassicHTML();
+        if (focusState.style === "ring") {
+          var c = 2 * Math.PI * 70;
+          return '<svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="70" fill="none" stroke="#E2E8F0" stroke-width="15"/>'
+            + '<circle cx="84" cy="84" r="70" fill="none" stroke="#2563EB" stroke-width="15" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - p)) + '" transform="rotate(-90 84 84)"/>'
+            + '<text x="84" y="91" text-anchor="middle" font-size="25" font-weight="900" fill="var(--ink)">' + pct + '%</text></svg>';
+        }
+        if (focusState.style === "stars") {
+          var lit = Math.round(p * 10), out = '<div class="focus-stars">';
+          for (var i = 0; i < 10; i++) out += '<span class="focus-star' + (i < lit ? ' on' : '') + '">★</span>';
+          return out + '</div>';
+        }
+        if (focusState.style === "rainbow") {
+          var lit2 = Math.round(p * 5), out2 = '<div class="focus-rainbow">';
+          for (var j = 1; j <= 5; j++) out2 += '<div class="focus-arc focus-a' + j + (j <= lit2 ? ' on' : '') + '"></div>';
+          return out2 + '<div class="focus-cloud" style="left:0"></div><div class="focus-cloud" style="right:0"></div></div>';
+        }
+        var topH = 58 * (1 - p), botH = 58 * p;
+        return '<svg width="150" height="172" viewBox="0 0 150 172">'
+          + '<path d="M35 12h80M35 160h80" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/>'
+          + '<path d="M42 16h66c0 34-22 46-33 62C64 62 42 50 42 16Z" fill="#F8FAFC" stroke="var(--line)" stroke-width="3"/>'
+          + '<path d="M42 156h66c0-34-22-46-33-62-11 16-33 28-33 62Z" fill="#F8FAFC" stroke="var(--line)" stroke-width="3"/>'
+          + '<clipPath id="focusTopClip"><path d="M42 16h66c0 34-22 46-33 62C64 62 42 50 42 16Z"/></clipPath>'
+          + '<clipPath id="focusBotClip"><path d="M42 156h66c0-34-22-46-33-62-11 16-33 28-33 62Z"/></clipPath>'
+          + '<rect x="42" y="' + (74 - topH) + '" width="66" height="' + topH + '" fill="#F59E0B" clip-path="url(#focusTopClip)"/>'
+          + '<rect x="42" y="' + (156 - botH) + '" width="66" height="' + botH + '" fill="#F59E0B" clip-path="url(#focusBotClip)"/>'
+          + (focusState.running && !focusState.done ? '<path d="M75 78v34" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 5"/>' : '')
+          + '</svg>';
+      }
+      function renderFocusTimer() {
+        var dc = $("focusDurationChips");
+        if (!dc) return;
+        dc.innerHTML = "";
+        [5,10,20,30].forEach(function (m) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "focus-chip" + (!focusState.customOpen && focusState.minutes === m ? " active" : "");
+          b.textContent = m + "분";
+          b.onclick = function () { setFocusMinutes(m, false); };
+          dc.appendChild(b);
+        });
+        var cb = document.createElement("button");
+        cb.type = "button";
+        cb.className = "focus-chip" + (focusState.customOpen ? " active" : "");
+        cb.textContent = "직접 설정";
+        cb.onclick = function () { setFocusMinutes(focusState.customMinutes, true); };
+        dc.appendChild(cb);
+        $("focusCustomBox").className = "focus-custom" + (focusState.customOpen ? " show" : "");
+        $("focusCustomRange").value = focusState.customMinutes;
+        $("focusCustomVal").textContent = focusState.customMinutes + "분";
+        var sb = $("focusStyleBtns");
+        sb.innerHTML = "";
+        [["basic","기본 타이머"],["classic","클래식 시계"],["hourglass","모래시계"],["ring","반짝 링"],["stars","별 모으기"],["rainbow","무지개"]].forEach(function (pair) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "focus-style-btn" + (focusState.style === pair[0] ? " active" : "");
+          b.textContent = pair[1];
+          b.onclick = function () { focusState.style = pair[0]; saveFocusPref(); renderFocusTimer(); };
+          sb.appendChild(b);
+        });
+        $("focusVisual").innerHTML = focusVisualHTML();
+        $("focusVisual").style.height = focusState.style === "basic" ? "54px" : "182px";
+        var count = $("focusCount");
+        count.textContent = fmtFocus(focusState.remaining);
+        count.className = "focus-count" + (focusState.style === "basic" ? " basic" : "");
+        $("focusProgress").style.display = focusState.style === "basic" ? "none" : "block";
+        $("focusBar").style.width = (focusProgress() * 100) + "%";
+        $("focusStatus").textContent = focusState.alarming ? "알람이 울리고 있어요" : focusState.done ? "집중 완료!" : focusState.running ? "반짝반짝 집중 중이에요" : "준비됐으면 시작해요";
+        $("focusStartBtn").textContent = focusState.running ? "집중 중…" : (focusState.remaining < focusState.total && !focusState.done ? "이어서 시작" : "시작하기");
+        $("focusDoneBox").className = "focus-done" + (focusState.done ? " show" : "");
+        $("focusAlarmStopBtn").className = "focus-alarm-stop" + (focusState.alarming ? " show" : "");
+        var sound = $("focusSoundBtn");
+        sound.className = "focus-toggle" + (focusState.sound ? " on" : "");
+        sound.textContent = "알람 소리 " + (focusState.sound ? "켜짐" : "꺼짐");
+        var vibe = $("focusVibeBtn");
+        vibe.className = "focus-toggle" + (focusState.vibe ? " on" : "");
+        vibe.textContent = "진동 " + (focusState.vibe ? "켜짐" : "꺼짐");
+      }
+      function stopFocusTick() {
+        if (focusTimerId) clearInterval(focusTimerId);
+        focusTimerId = null;
+      }
+      function releaseFocusWakeLock() {
+        try { if (focusWakeLock && focusWakeLock.release) focusWakeLock.release(); } catch (e) {}
+        focusWakeLock = null;
+      }
+      function requestFocusWakeLock() {
+        try {
+          if (navigator.wakeLock && navigator.wakeLock.request) {
+            navigator.wakeLock.request("screen").then(function (lock) { focusWakeLock = lock; }).catch(function () {});
+          }
+        } catch (e) {}
+      }
+      function stopFocusAlarm() {
+        if (focusAlarmId) clearInterval(focusAlarmId);
+        focusAlarmId = null;
+        try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+        if (focusState.alarming) {
+          focusState.alarming = false;
+          renderFocusTimer();
+        }
+      }
+      function focusAlarmOnce() {
+        try { if (focusState.vibe && navigator.vibrate) navigator.vibrate([220,100,220,100,380]); } catch (e) {}
+        if (!focusState.sound) return;
+        try {
+          var C = window.AudioContext || window.webkitAudioContext;
+          if (!C) return;
+          if (!focusAudioCtx) focusAudioCtx = new C();
+          if (focusAudioCtx.state === "suspended") focusAudioCtx.resume();
+          [880,1174.66,1567.98].forEach(function (freq, i) {
+            var o = focusAudioCtx.createOscillator(), g = focusAudioCtx.createGain();
+            var t = focusAudioCtx.currentTime + i * .22;
+            o.type = "sine"; o.frequency.value = freq;
+            o.connect(g); g.connect(focusAudioCtx.destination);
+            g.gain.setValueAtTime(.0001, t);
+            g.gain.exponentialRampToValueAtTime(.18, t + .03);
+            g.gain.exponentialRampToValueAtTime(.0001, t + .34);
+            o.start(t); o.stop(t + .36);
+          });
+        } catch (e) {}
+      }
+      function startFocusAlarm() {
+        stopFocusAlarm();
+        focusState.alarming = true;
+        renderFocusTimer();
+        focusAlarmOnce();
+        focusAlarmId = setInterval(focusAlarmOnce, 1400);
+        if (currentScreenName !== "focus" && typeof showToast === "function") {
+          showToast("반짝 집중 시간 완료! 알람을 끄려면 타이머 화면으로 돌아와요.", 4000);
+        }
+      }
+      function setFocusMinutes(m, custom) {
+        stopFocusAlarm();
+        stopFocusTick();
+        releaseFocusWakeLock();
+        focusState.minutes = m;
+        focusState.customOpen = custom;
+        if (custom) focusState.customMinutes = m;
+        focusState.total = m * 60;
+        focusState.remaining = focusState.total;
+        focusState.running = false;
+        focusState.done = false;
+        saveFocusPref();
+        renderFocusTimer();
+      }
+      function focusTick() {
+        focusState.remaining = Math.max(0, (focusState.endAt - Date.now()) / 1000);
+        if (focusState.remaining <= 0) {
+          focusState.running = false;
+          focusState.done = true;
+          stopFocusTick();
+          releaseFocusWakeLock();
+          renderFocusTimer();
+          startFocusAlarm();
+          return;
+        }
+        if (currentScreenName === "focus") renderFocusTimer();
+      }
+      function startFocusTimer() {
+        stopFocusAlarm();
+        if (focusState.done || focusState.remaining <= 0) {
+          focusState.remaining = focusState.total;
+          focusState.done = false;
+        }
+        if (focusState.running) return;
+        focusState.running = true;
+        focusState.endAt = Date.now() + focusState.remaining * 1000;
+        stopFocusTick();
+        focusTimerId = setInterval(focusTick, 200);
+        requestFocusWakeLock();
+        renderFocusTimer();
+      }
+      var homeFocusBtn = $("homeFocusTimerBtn");
+      if (homeFocusBtn) homeFocusBtn.addEventListener("click", function () { showScreen("focus"); });
+      if ($("focusStartBtn")) $("focusStartBtn").onclick = startFocusTimer;
+      if ($("focusPauseBtn")) $("focusPauseBtn").onclick = function () {
+        stopFocusAlarm();
+        if (focusState.running) focusState.remaining = Math.max(0, (focusState.endAt - Date.now()) / 1000);
+        focusState.running = false;
+        stopFocusTick();
+        releaseFocusWakeLock();
+        renderFocusTimer();
+      };
+      if ($("focusResetBtn")) $("focusResetBtn").onclick = function () {
+        stopFocusAlarm();
+        stopFocusTick();
+        releaseFocusWakeLock();
+        focusState.running = false;
+        focusState.done = false;
+        focusState.remaining = focusState.total;
+        renderFocusTimer();
+      };
+      if ($("focusAlarmStopBtn")) $("focusAlarmStopBtn").onclick = stopFocusAlarm;
+      if ($("focusCustomRange")) $("focusCustomRange").oninput = function (e) { setFocusMinutes(Number(e.target.value), true); };
+      if ($("focusMinusBtn")) $("focusMinusBtn").onclick = function () { setFocusMinutes(Math.max(1, focusState.customMinutes - 1), true); };
+      if ($("focusPlusBtn")) $("focusPlusBtn").onclick = function () { setFocusMinutes(Math.min(60, focusState.customMinutes + 1), true); };
+      if ($("focusSoundBtn")) $("focusSoundBtn").onclick = function () {
+        focusState.sound = !focusState.sound;
+        if (!focusState.sound && !focusState.vibe && focusState.alarming) stopFocusAlarm();
+        saveFocusPref();
+        renderFocusTimer();
+      };
+      if ($("focusVibeBtn")) $("focusVibeBtn").onclick = function () {
+        focusState.vibe = !focusState.vibe;
+        try { if (!focusState.vibe && navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+        if (!focusState.sound && !focusState.vibe && focusState.alarming) stopFocusAlarm();
+        saveFocusPref();
+        renderFocusTimer();
+      };
+      if ($("focusDemoBtn")) $("focusDemoBtn").onclick = function () {
+        stopFocusAlarm();
+        stopFocusTick();
+        focusState.total = 10;
+        focusState.remaining = 10;
+        focusState.running = false;
+        focusState.done = false;
+        renderFocusTimer();
+        startFocusTimer();
+      };
+      renderFocusTimer();
 
       fetchInitialStateFromSheet();
     
