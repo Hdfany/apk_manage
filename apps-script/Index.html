@@ -6007,6 +6007,26 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     :root[data-theme="dark"] .task-cat-dot.on.orange { background:#F97316; }
     :root[data-theme="dark"] .task-cat-dot.on.yellow { background:#EAB308; }
     @media (max-width:380px) { .task-item { padding:10px 8px; } .task-group { padding:9px; } }
+    /* 좁은 폰(서호 폰) 달력/과제 패널 밀림 방지 */
+    .cal-grid { grid-template-columns:repeat(7, minmax(0, 1fr)); width:100%; box-sizing:border-box; }
+    .cal-cell { min-width:0; width:100%; box-sizing:border-box; }
+    .task-cat-dots { max-width:100%; }
+    .task-cat-dot { flex:0 1 8px; min-width:0; }
+    .task-panel-head > div:first-child { flex:1 1 auto; min-width:0; }
+    .task-panel-title { white-space:nowrap; }
+    @media (max-width:430px) {
+      .cal-grid { gap:4px; }
+      .cal-cell.task-cell { min-height:48px; padding:5px 1px 2px; border-radius:10px; }
+      .task-cat-dots { gap:2px; }
+      .task-cat-dot { width:6px; height:6px; flex-basis:6px; }
+      .task-cal-star { font-size:10px; }
+      .task-panel-head { gap:7px; }
+      .task-panel-title { font-size:14.5px; letter-spacing:-.02em; }
+      .task-summary { font-size:11.5px; }
+      .task-scores { gap:5px; }
+      .task-score { min-width:54px; padding:6px 5px; font-size:10.5px; border-radius:11px; }
+      .task-score b { font-size:15px; }
+    }
 
     /* ==== Mobile Narrow Viewport & Large Font Safety (Galaxy S24 / 320px~360px) ==== */
     html, body {
