@@ -275,6 +275,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             webView.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
             webView.addJavascriptInterface(new ThemeBridge(), "AndroidTheme");
+            webView.addJavascriptInterface(new NotifyBridge(), "AndroidNotify");
         } catch (Exception ignored) {
         }
 
@@ -407,6 +408,19 @@ public class MainActivity extends AppCompatActivity {
         stopSplashAnimation();
         if (splashOverlay != null) {
             splashOverlay.setVisibility(View.GONE);
+        }
+    }
+
+    /** 개발자 모드 6번: 알림 시안을 실제 알림으로 띄우는 브리지. */
+    public class NotifyBridge {
+        @JavascriptInterface
+        public boolean showPreview(int imageIndex, boolean evening) {
+            try {
+                return TaskReminderReceiver.showPreviewNotification(
+                        getApplicationContext(), imageIndex, evening);
+            } catch (Exception e) {
+                return false;
+            }
         }
     }
 
