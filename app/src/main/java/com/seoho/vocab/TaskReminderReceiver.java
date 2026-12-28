@@ -162,11 +162,27 @@ public class TaskReminderReceiver extends BroadcastReceiver {
     }
 
     private void showNotification(Context context, int hour, List<String> remaining) {
+        showNotificationInternal(context, hour, remaining, pickNotificationImage(hour), 3000 + hour);
+    }
+
+    /**
+     * 개발자 모드 6번(알림 시안 미리보기)에서 호출: 지정한 그림(0~6)과
+     * 문구(15시/20시)로 실제 알림을 즉시 띄운다. 발송했으면 true.
+     */
+    public static boolean showPreviewNotification(Context context, int imageIndex, boolean evening) {
+        int idx = ((imageIndex % NOTIFICATION_IMAGES.length) + NOTIFICATION_IMAGES.length)
+                % NOTIFICATION_IMAGES.length;
+        return showNotificationInternal(
+                context, evening ? 20 : 15, null, NOTIFICATION_IMAGES[idx], 3900 + idx);
+    }
+
+    private static boolean showNotificationInternal(
+            Context context, int hour, List<String> remaining, int imageRes, int notificationId) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && ContextCompat.checkSelfPermission(
                         context, Manifest.permission.POST_NOTIFICATIONS)
                         != PackageManager.PERMISSION_GRANTED) {
-            return;
+            return false;
         }
         TaskReminderScheduler.ensureChannel(context);
 
@@ -192,7 +208,7 @@ public class TaskReminderReceiver extends BroadcastReceiver {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Bitmap bebe = BitmapFactory.decodeResource(
-                context.getResources(), pickNotificationImage(hour));
+                context.getResources(), imageRes);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(
                 context, TaskReminderScheduler.CHANNEL_ID)
@@ -217,7 +233,8 @@ public class TaskReminderReceiver extends BroadcastReceiver {
             }
         }
 
-        NotificationManagerCompat.from(context).notify(3000 + hour, builder.build());
+        NotificationManagerCompat.from(context).notify(notificationId, builder.build());
+        return true;
     }
 
     private static final int[] NOTIFICATION_IMAGES = {
