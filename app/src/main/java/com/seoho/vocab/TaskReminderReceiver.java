@@ -192,7 +192,7 @@ public class TaskReminderReceiver extends BroadcastReceiver {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Bitmap bebe = BitmapFactory.decodeResource(
-                context.getResources(), R.drawable.bebe_notification);
+                context.getResources(), pickNotificationImage(hour));
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(
                 context, TaskReminderScheduler.CHANNEL_ID)
@@ -218,5 +218,33 @@ public class TaskReminderReceiver extends BroadcastReceiver {
         }
 
         NotificationManagerCompat.from(context).notify(3000 + hour, builder.build());
+    }
+
+    private static final int[] NOTIFICATION_IMAGES = {
+            R.drawable.bebe_notification_1,
+            R.drawable.bebe_notification_2,
+            R.drawable.bebe_notification_3,
+            R.drawable.bebe_notification_4,
+            R.drawable.bebe_notification_5,
+            R.drawable.bebe_notification_6,
+            R.drawable.bebe_notification_7
+    };
+
+    /**
+     * 날짜(epoch day) 기준으로 7장 그림을 하루씩 돌아가며 고른다.
+     * 15시와 20시는 같은 날 다른 그림이 나오도록 20시에 +3 오프셋을 준다.
+     * 7번(밤 마무리 그림)은 20시에 더 자주 나오도록, 20시에는
+     * 일주일 중 이틀(오프셋 결과가 4 또는 5인 날)에도 7번을 쓴다.
+     */
+    private int pickNotificationImage(int hour) {
+        long epochDay = System.currentTimeMillis() / 86400000L;
+        int index = (int) (epochDay % NOTIFICATION_IMAGES.length);
+        if (hour >= 20) {
+            index = (index + 3) % NOTIFICATION_IMAGES.length;
+            if (index == 4 || index == 5) {
+                index = 6; // 밤 마무리 그림을 저녁에 더 자주
+            }
+        }
+        return NOTIFICATION_IMAGES[index];
     }
 }
