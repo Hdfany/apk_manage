@@ -7193,6 +7193,16 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
     }
 
   </style>
+  <script>
+    (function () {
+      try {
+        if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock === "function") {
+          var p = window.screen.orientation.lock("portrait");
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -8716,7 +8726,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           var qScr = $("screenQuiz");
           if (qScr) qScr.classList.remove("is-car-quiz");
         }
-        if (name === "home") renderHome();
+        if (name === "home") { revealedReviewMeanings = {}; renderHome(); }
         if (name === "today" && typeof renderTodayList === "function") renderTodayList();
         if (name === "review") renderReviewList();
         if (name === "log") { renderLogScreen(); setTimeout(function(){ try{ if(document.activeElement) document.activeElement.blur(); window.scrollTo(0,0); }catch(e){} }, 50); }
@@ -10923,7 +10933,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
 
       // === 학습 달력 과제 모드 ===
       var logMode = "english"; // "english" | "task"
-      var TASK_FIELDS = ["real_live","real_gv_writing","real_gv_speaking","real_word_study","english_focus","math_prism","math_kma","math_sen","math_didimdol","math_preview","language_diary","language_reading"];
+      var TASK_FIELDS = ["real_live","real_gv_writing","real_gv_speaking","real_word_study","english_focus","math_prism","math_kma","math_sen","math_didimdol","math_preview","language_diary","language_reading","english_listen_count","english_read_count"];
       var taskLogs = {};
       var taskLogsDirty = {};
       var taskLogsSyncState = "local"; // local | syncing | synced | offline
@@ -10933,7 +10943,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       function taskCacheKey() { return "seoho_vocab_task_logs_" + taskEnv(); }
       function emptyTaskDay() {
         var out = {};
-        TASK_FIELDS.forEach(function (f) { out[f] = f === "language_diary" ? 0 : false; });
+        TASK_FIELDS.forEach(function (f) { out[f] = (f === "language_diary" || f === "english_listen_count" || f === "english_read_count") ? 0 : false; });
         return out;
       }
       function taskFieldCount(day, field) {
@@ -10944,13 +10954,17 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           var n = Number(v);
           return isNaN(n) ? 0 : Math.max(0, Math.min(2, Math.floor(n)));
         }
+        if (field === "english_listen_count" || field === "english_read_count") {
+          var en = Number(v);
+          return (isNaN(en) || !isFinite(en)) ? 0 : Math.max(0, Math.floor(en));
+        }
         return v ? 1 : 0;
       }
       function normalizeTaskDay(raw) {
         var out = emptyTaskDay();
         if (raw && typeof raw === "object") {
           TASK_FIELDS.forEach(function (f) {
-            out[f] = f === "language_diary" ? taskFieldCount(raw, f) : (raw[f] === true || raw[f] === "Y" || raw[f] === 1 || raw[f] === "1");
+            out[f] = (f === "language_diary" || f === "english_listen_count" || f === "english_read_count") ? taskFieldCount(raw, f) : (raw[f] === true || raw[f] === "Y" || raw[f] === 1 || raw[f] === "1");
           });
         }
         return out;
@@ -10981,7 +10995,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       }
       function englishTaskDone(dateKey) {
         var d = taskLogs[dateKey];
-        return Boolean(d && d.english_focus);
+        return Boolean(d && (d.english_focus || taskFieldCount(d, "english_listen_count") > 0 || taskFieldCount(d, "english_read_count") > 0));
       }
       function mathAnyOn(dateKey) {
         var d = taskLogs[dateKey];
@@ -11128,7 +11142,15 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       function setTaskField(dateKey, field, value) {
         if (dateKey > getTodayStr()) return; // 미래 날짜 입력 불가
         var day = taskDay(dateKey);
-        day[field] = field === "language_diary" ? Math.max(0, Math.min(2, Math.floor(Number(value) || 0))) : Boolean(value);
+        if (field === "language_diary") {
+          day[field] = Math.max(0, Math.min(2, Math.floor(Number(value) || 0)));
+        } else if (field === "english_listen_count" || field === "english_read_count") {
+          var cnt = Math.max(0, Math.floor(Number(value) || 0));
+          day[field] = cnt;
+          day.english_focus = (taskFieldCount(day, "english_listen_count") >= 1 || taskFieldCount(day, "english_read_count") >= 1);
+        } else {
+          day[field] = Boolean(value);
+        }
         taskLogsDirty[dateKey] = true;
         saveTaskCache();
         renderLogScreen();
@@ -11206,10 +11228,28 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           + taskItemHtml("real_word_study", "단어학습", "라이브 안 한 날", "택1 이상", day.real_word_study)
           + '</div>';
 
+        var engListenCount = taskFieldCount(day, "english_listen_count");
+        var engReadCount = taskFieldCount(day, "english_read_count");
+        var engLegacyOnly = Boolean(day.english_focus && engListenCount === 0 && engReadCount === 0);
         html += '<div class="task-group" ' + taskGroupStyle("#3B82F6", "#EFF6FF", "#1D4ED8") + '>'
-          + '<div class="task-group-title"><span>영어<small>매일 해요.</small></span>'
+          + '<div class="task-group-title"><span>영어<small>매일 해요. 둘 중 하나 이상 체크하면 완료돼요.' + (engLegacyOnly ? ' (기존 완료 기록 있음)' : '') + '</small></span>'
           + '<span class="task-group-status">' + (engOk ? "완료" : "아직") + '</span></div>'
-          + taskItemHtml("english_focus", "영어 집중 듣기/읽기", "매일", "매일", day.english_focus)
+          + '<div class="task-item' + (engListenCount > 0 ? ' done' : '') + '">'
+            + '<span class="task-check">' + (engListenCount > 0 ? '✓' : '') + '</span>'
+            + '<span class="task-item-main"><span class="task-item-name">집중듣기</span><div class="task-item-sub">매일 · 개수 입력</div></span>'
+            + '<span class="task-countctl">'
+              + '<button type="button" data-eng-minus="english_listen_count" aria-label="집중듣기 줄이기"' + (taskPanelFuture ? ' disabled' : '') + '>−</button>'
+              + '<span class="task-count">' + engListenCount + '</span>'
+              + '<button type="button" data-eng-plus="english_listen_count" aria-label="집중듣기 늘리기"' + (taskPanelFuture ? ' disabled' : '') + '>+</button>'
+            + '</span></div>'
+          + '<div class="task-item' + (engReadCount > 0 ? ' done' : '') + '">'
+            + '<span class="task-check">' + (engReadCount > 0 ? '✓' : '') + '</span>'
+            + '<span class="task-item-main"><span class="task-item-name">읽기</span><div class="task-item-sub">매일 · 개수 입력</div></span>'
+            + '<span class="task-countctl">'
+              + '<button type="button" data-eng-minus="english_read_count" aria-label="읽기 줄이기"' + (taskPanelFuture ? ' disabled' : '') + '>−</button>'
+              + '<span class="task-count">' + engReadCount + '</span>'
+              + '<button type="button" data-eng-plus="english_read_count" aria-label="읽기 늘리기"' + (taskPanelFuture ? ' disabled' : '') + '>+</button>'
+            + '</span></div>'
           + '</div>';
 
         var mathDoneCount = 0;
@@ -12731,7 +12771,14 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             '<div class="card search-loading-card">오프라인 상태에서는 외부 사전을 검색할 수 없어요.</div>';
           return;
         }
+        var clearSearchInputOnly = function () {
+          var sInp = $("searchWordInput");
+          var sClr = $("searchClearBtn");
+          if (sInp) sInp.value = "";
+          if (sClr) sClr.classList.add("hidden");
+        };
         var closeSearchLoading = function () {
+          clearSearchInputOnly();
           hideCustomWordLoading();
         };
         showCustomWordLoading("외부에서 단어 검색 중이에요...", "잠시만 기다려 주세요", q);
@@ -12872,6 +12919,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
                 '<p class="brand-sub" style="margin:0 0 10px">로컬 3,000단어에서 <strong>' + escapeHtml(q) + '</strong>을(를) 찾지 못했어요.</p>' +
                 '<button type="button" class="search-ext-cta btn-press" data-search-external="' + escapeHtml(q) + '">🌐 외부 사전에서 찾기</button>' +
               '</div>';
+            if (_searchInput) _searchInput.value = "";
+            if (_searchClearBtn) _searchClearBtn.classList.add("hidden");
           }
           return;
         }
@@ -12882,6 +12931,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           '<p class="search-section-label">검색 결과 ' + results.length + '건' + (results.length > 20 ? ' (상위 20개 표시)' : '') + '</p>' +
           shown.map(function (w) { return buildSearchWordCardHtml(w, { showIdInBadge: true, searchQuery: q }); }).join("") +
           '<button type="button" class="search-ext-cta btn-press" data-search-external="' + escapeHtml(q) + '">🌐 외부 사전에서 &lsquo;' + escapeHtml(q) + '&rsquo; 다른 뜻 찾기</button>';
+        if (_searchInput) _searchInput.value = "";
+        if (_searchClearBtn) _searchClearBtn.classList.add("hidden");
       }
 
       var _homeSearchBtn = $("homeSearchBtn");
@@ -13075,6 +13126,20 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           var mField = minusBtn.getAttribute("data-lang-minus");
           var mCount = taskFieldCount(taskDay(calSelectedDate), mField);
           if (mCount > 0) setTaskField(calSelectedDate, mField, mField === "language_diary" ? mCount - 1 : false);
+        }
+        var engPlusBtn = e.target.closest ? e.target.closest("[data-eng-plus]") : null;
+        if (engPlusBtn) {
+          var epField = engPlusBtn.getAttribute("data-eng-plus");
+          var epCount = taskFieldCount(taskDay(calSelectedDate), epField);
+          setTaskField(calSelectedDate, epField, epCount + 1);
+          return;
+        }
+        var engMinusBtn = e.target.closest ? e.target.closest("[data-eng-minus]") : null;
+        if (engMinusBtn) {
+          var emField = engMinusBtn.getAttribute("data-eng-minus");
+          var emCount = taskFieldCount(taskDay(calSelectedDate), emField);
+          if (emCount > 0) setTaskField(calSelectedDate, emField, emCount - 1);
+          return;
         }
       });
       $("rewardSlotBtn").addEventListener("click", function () {
