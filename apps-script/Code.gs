@@ -10,7 +10,7 @@ const SHEET_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/edit"
 const VOCAB_TAB = "vocab";
 const LOGS_TAB = "daily_logs";
 const TASK_LOGS_TAB = "task_logs";
-const TASK_LOG_HEADERS = ["date","real_live","real_gv_writing","real_gv_speaking","real_word_study","english_focus","math_prism","math_kma","math_sen","math_didimdol","math_preview","language_diary","language_reading","updated_at"];
+const TASK_LOG_HEADERS = ["date","real_live","real_gv_writing","real_gv_speaking","real_word_study","english_focus","math_prism","math_kma","math_sen","math_didimdol","math_preview","language_diary","language_reading","updated_at","english_listen_count","english_read_count"];
 const SRC_FOLDER_ID = "1ibOrrqsOySc3mu5gWFM75LEhtcAFFmIB";
 const INDEX_FILE_ID = "1-KMdAomGiKAzB29GltL38PljnTaz-heN";
 const LOG_HEADERS = [
@@ -2038,27 +2038,46 @@ function ensureTaskLogsTab_(env) {
   const isEmpty = firstRow.every(function (v) { return String(v || "").trim() === ""; });
   if (isEmpty) {
     sheet.getRange(1, 1, 1, TASK_LOG_HEADERS.length).setValues([TASK_LOG_HEADERS]);
+  } else {
+    // Safely append missing tail headers (O: english_listen_count, P: english_read_count) without touching A:N data
+    for (let i = 0; i < TASK_LOG_HEADERS.length; i++) {
+      if (String(firstRow[i] || "").trim() === "") {
+        sheet.getRange(1, i + 1).setValue(TASK_LOG_HEADERS[i]);
+      }
+    }
   }
   sheet.getRange("A:A").setNumberFormat("@");
   sheet.setFrozenRows(1);
   return sheet;
 }
 
+function parseNonNegInt_(v) {
+  if (v === null || v === undefined || String(v).trim() === "") return 0;
+  const n = Number(v);
+  return isNaN(n) || !isFinite(n) ? 0 : Math.max(0, Math.floor(n));
+}
+
 function taskLogRowToObject_(row) {
   const out = {};
-  for (let i = 1; i < TASK_LOG_HEADERS.length - 1; i++) {
+  for (let i = 1; i < TASK_LOG_HEADERS.length; i++) {
+    const field = TASK_LOG_HEADERS[i];
     const v = row[i];
-    if (TASK_LOG_HEADERS[i] === "language_diary") {
+    if (field === "updated_at") {
+      out.updated_at = String(v || "");
+    } else if (field === "language_diary") {
       if (v === true || String(v || "").trim().toUpperCase() === "Y") out.language_diary = 1;
       else {
         const n = Number(v);
         out.language_diary = isNaN(n) ? 0 : Math.max(0, Math.min(2, Math.floor(n)));
       }
+    } else if (field === "english_listen_count" || field === "english_read_count") {
+      out[field] = parseNonNegInt_(v);
     } else {
-      out[TASK_LOG_HEADERS[i]] = v === true || String(v || "").trim().toUpperCase() === "Y" || v === 1 || String(v || "").trim() === "1";
+      out[field] = v === true || String(v || "").trim().toUpperCase() === "Y" || v === 1 || String(v || "").trim() === "1";
     }
   }
-  out.updated_at = String(row[TASK_LOG_HEADERS.length - 1] || "");
+  // Keep english_focus backward-compatible with TaskReminderReceiver.java
+  out.english_focus = Boolean(out.english_focus || out.english_listen_count >= 1 || out.english_read_count >= 1);
   return out;
 }
 
@@ -2069,7 +2088,8 @@ function getTaskLogs(env) {
     const lastRow = sheet.getLastRow();
     const logs = {};
     if (lastRow >= 2) {
-      const values = sheet.getRange(2, 1, lastRow - 1, TASK_LOG_HEADERS.length).getValues();
+      const readCols = Math.max(TASK_LOG_HEADERS.length, sheet.getLastColumn());
+      const values = sheet.getRange(2, 1, lastRow - 1, readCols).getValues();
       for (let i = 0; i < values.length; i++) {
         const dateKey = cellToDateKey_(values[i][0]);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) continue;
@@ -2102,10 +2122,31 @@ function saveTaskLog(payload) {
       }
     }
     if (rowNum < 2) rowNum = lastRow + 1;
-    const row = [dateKey];
-    for (let i = 1; i < TASK_LOG_HEADERS.length - 1; i++) {
+
+    const hasListen = Object.prototype.hasOwnProperty.call(values, "english_listen_count");
+    const hasRead = Object.prototype.hasOwnProperty.call(values, "english_read_count");
+    const listenCount = parseNonNegInt_(values.english_listen_count);
+    const readCount = parseNonNegInt_(values.english_read_count);
+    // If either count >= 1, english_focus is always Y. If both keys omitted (legacy caller), respect values.english_focus.
+    const englishFocusOn = (hasListen || hasRead)
+      ? Boolean(listenCount >= 1 || readCount >= 1)
+      : Boolean(values.english_focus);
+
+    const stamp = nowStamp_();
+    const row = [];
+    for (let i = 0; i < TASK_LOG_HEADERS.length; i++) {
       const field = TASK_LOG_HEADERS[i];
-      if (field === "language_diary") {
+      if (field === "date") {
+        row.push(dateKey);
+      } else if (field === "updated_at") {
+        row.push(stamp);
+      } else if (field === "english_focus") {
+        row.push(englishFocusOn ? "Y" : "");
+      } else if (field === "english_listen_count") {
+        row.push(listenCount > 0 ? listenCount : "");
+      } else if (field === "english_read_count") {
+        row.push(readCount > 0 ? readCount : "");
+      } else if (field === "language_diary") {
         let n = values[field] === true || values[field] === "Y" ? 1 : Number(values[field]);
         if (isNaN(n)) n = 0;
         n = Math.max(0, Math.min(2, Math.floor(n)));
@@ -2114,10 +2155,9 @@ function saveTaskLog(payload) {
         row.push(values[field] ? "Y" : "");
       }
     }
-    row.push(nowStamp_());
     sheet.getRange(rowNum, 1, 1, TASK_LOG_HEADERS.length).setValues([row]);
     sheet.getRange(rowNum, 1).setNumberFormat("@");
-    return { ok: true, env: resolvedEnv, date: dateKey, values: taskLogRowToObject_(row), syncedAt: row[row.length - 1] };
+    return { ok: true, env: resolvedEnv, date: dateKey, values: taskLogRowToObject_(row), syncedAt: stamp };
   } catch (err) {
     return { ok: false, env: resolvedEnv, error: String(err && err.message ? err.message : err) };
   } finally {
