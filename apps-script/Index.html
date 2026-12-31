@@ -439,6 +439,7 @@
     .tier-e2 { background: #E0F2FE; color: #0369A1; }
     .tier-m1 { background: #EDE9FE; color: #6D28D9; }
     .tier-all { background: #FEF3C7; color: #B45309; }
+    .tier-custom { background: #FCE7F3; color: #BE185D; }
 
     .range-name {
       margin: 0;
@@ -7720,7 +7721,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               <span id="headerMasteryGain" class="mastery-gain-badge mastery-gain-blink hidden" aria-live="polite"></span>
             </div>
             <div class="header-row-3">
-              <span id="imgBadge" class="proto-badge">이미지 978장</span>
+              <span id="imgBadge" class="proto-badge">이미지 1001장</span>
               <span id="syncBadge" class="sync-badge offline">오프라인 임시 저장</span><span id="syncDiagLine" style="display:none;font-size:10px;line-height:1.25;color:#B45309;margin-left:4px;word-break:break-all"></span>
             </div>
           </div>
@@ -7905,7 +7906,25 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               </div>
             </button>
 
-            <button type="button" data-range="ALL" class="range-card btn-press">
+            <button type="button" data-range="CUSTOM" class="range-card btn-press">
+              <div>
+                <div class="range-card-top">
+                  <span class="range-emoji">🔖</span>
+                  <span id="customRangePill" class="tier-pill tier-custom">등록 · 0</span>
+                </div>
+                <p class="range-name">등록단어</p>
+                <p class="range-desc">내가 검색·저장한 단어</p>
+              </div>
+              <div class="range-progress-row">
+                <span class="range-progress-left">
+                  <span id="progPct_CUSTOM" class="range-progress-pct">0%</span>
+                  <span id="progGain_CUSTOM" class="mastery-gain-badge mastery-gain-blink hidden" aria-live="polite"></span>
+                </span>
+                <span id="progFrac_CUSTOM" class="range-progress-frac">(0/0)</span>
+              </div>
+            </button>
+
+            <button type="button" data-range="ALL" class="range-card range-featured btn-press">
               <div>
                 <div class="range-card-top">
                   <span class="range-emoji">🌈</span>
@@ -8873,7 +8892,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             if (!dayL.startMasteredByScope || typeof dayL.startMasteredByScope !== "object") {
               dayL.startMasteredByScope = {};
             }
-            ["IMG_ALL", "E1", "E2", "M1", "ALL"].forEach(function (sc) {
+            ["IMG_ALL", "E1", "E2", "M1", "CUSTOM", "ALL"].forEach(function (sc) {
               if (dayL.startMasteredByScope[sc] === null || dayL.startMasteredByScope[sc] === undefined) {
                 dayL.startMasteredByScope[sc] = Math.max(0, Math.floor(Number(computeScopeProgress(sc).done) || 0));
               }
@@ -9270,6 +9289,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           E1: "E1_초등기본 (800)",
           E2: "E2_초등확장 (1,200)",
           M1: "M1_중등필수 (1,000)",
+          CUSTOM: "등록단어",
           ALL: "전체 섞기 (3,000)",
           REVIEW: "복습할 단어"
         };
@@ -9310,7 +9330,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var list = $("scopeSheetList");
         var bd = $("scopeSheetBackdrop");
         if (!list || !bd) return;
-        var scopes = ["IMG_ALL", "E1", "E2", "M1", "ALL"];
+        var scopes = ["IMG_ALL", "E1", "E2", "M1", "CUSTOM", "ALL"];
         list.innerHTML = scopes.map(function (sc) {
           var active = session && session.mode === sc ? " active" : "";
           var check = session && session.mode === sc ? "✓" : "›";
@@ -10156,9 +10176,14 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         var done = 0;
         for (var i = 0; i < ALL_WORDS.length; i++) {
           var w = ALL_WORDS[i];
-          if (isCustomWord(w)) continue;
+          if (mode === "CUSTOM") {
+            if (!isCustomWord(w)) continue;
+          } else {
+            if (isCustomWord(w)) continue;
+          }
           var match = false;
-          if (mode === "IMG_ALL") match = Boolean(w.imageFileId);
+          if (mode === "CUSTOM") match = true;
+          else if (mode === "IMG_ALL") match = Boolean(w.imageFileId);
           else if (mode === "E1") match = (w.tierCode === 0);
           else if (mode === "E2") match = (w.tierCode === 1);
           else if (mode === "M1") match = (w.tierCode === 2);
@@ -10352,7 +10377,9 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       }
 
       function wordMatchesScope(w, mode) {
-        if (!w || isCustomWord(w)) return false;
+        if (!w) return false;
+        if (mode === "CUSTOM") return isCustomWord(w);
+        if (isCustomWord(w)) return false;
         if (mode === "IMG_ALL") return Boolean(w.imageFileId);
         if (mode === "E1") return w.tierCode === 0;
         if (mode === "E2") return w.tierCode === 1;
@@ -10427,8 +10454,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         }
         updateTodayGoalStatusUI();
 
-        var pillMap = { IMG_ALL: ["imgRangePill", "이미지 · "], E1: ["e1RangePill", "E1 · "], E2: ["e2RangePill", "E2 · "], M1: ["m1RangePill", "M1 · "], ALL: ["allRangePill", "전체 · "] };
-        ["IMG_ALL", "E1", "E2", "M1", "ALL"].forEach(function (sc) {
+        var pillMap = { IMG_ALL: ["imgRangePill", "이미지 · "], E1: ["e1RangePill", "E1 · "], E2: ["e2RangePill", "E2 · "], M1: ["m1RangePill", "M1 · "], CUSTOM: ["customRangePill", "등록 · "], ALL: ["allRangePill", "전체 · "] };
+        ["IMG_ALL", "E1", "E2", "M1", "CUSTOM", "ALL"].forEach(function (sc) {
           var p = computeScopeProgress(sc);
           var pe = $("progPct_" + sc);
           var fe = $("progFrac_" + sc);
@@ -10613,6 +10640,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           base = ALL_WORDS.filter(function (w) { return w.tierCode === 1; });
         } else if (mode === "M1") {
           base = ALL_WORDS.filter(function (w) { return w.tierCode === 2; });
+        } else if (mode === "CUSTOM") {
+          base = ALL_WORDS.filter(function (w) { return isCustomWord(w); });
         } else {
           base = ALL_WORDS.filter(function (w) { return !isCustomWord(w); });
         }
@@ -10641,7 +10670,11 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         syncDateRollover(false);
         var pool = buildPool(mode, { commitReviewStats: true, sessionWindow: DAILY_MAX_QUESTIONS });
         if (pool.length === 0) {
-          showToast("복습할 단어가 없어요! 먼저 학습에서 ‘모르겠어요’를 눌러보세요.");
+          if (mode === "CUSTOM") {
+            showToast("등록된 단어가 아직 없어요. 단어 검색에서 먼저 등록해 주세요!");
+          } else {
+            showToast("복습할 단어가 없어요! 먼저 학습에서 ‘모르겠어요’를 눌러보세요.");
+          }
           return;
         }
         var tLog = (typeof ensureTodayLog === "function") ? ensureTodayLog() : { solved: 0, unknownIds: [], status: "fail" };
