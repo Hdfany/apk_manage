@@ -75,8 +75,8 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private ProgressBar progressBar;
     private LinearLayout errorOverlay;
-    private LinearLayout splashOverlay;
-    private SplashBookView splashBookView;
+    private FrameLayout splashOverlay;
+    private WebView splashWebView;
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
 
@@ -118,7 +118,11 @@ public class MainActivity extends AppCompatActivity {
             progressBar = findViewById(R.id.progressBar);
             errorOverlay = findViewById(R.id.errorOverlay);
             splashOverlay = findViewById(R.id.splashOverlay);
-            splashBookView = findViewById(R.id.splashBookView);
+            splashWebView = findViewById(R.id.splashWebView);
+            // 서호가 만든 splash.html 스플래시 (assets, 외부 리소스 없음)
+            splashWebView.setBackgroundColor(((getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES) ? DEFAULT_DARK_BG : DEFAULT_LIGHT_BG);
+            splashWebView.getSettings().setJavaScriptEnabled(false);
+            splashWebView.loadUrl("file:///android_asset/splash.html");
             Button retryButton = findViewById(R.id.retryButton);
 
             // 초기 기기 다크/라이트 모드 상태에 맞춰 상태바·내비바·루트 배경 즉시 동기화
@@ -372,8 +376,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void stopSplashAnimation() {
-        if (splashBookView != null) {
-            splashBookView.stopAnimation();
+        if (splashWebView != null) {
+            try {
+                splashWebView.stopLoading();
+                splashWebView.loadUrl("about:blank");
+            } catch (Exception ignored) {
+            }
         }
     }
 

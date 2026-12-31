@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>서호영단어&amp;트럼펫 운지법</title>
+<style>
+  /* Standalone splash: the host app controls when its overlay is removed. */
+  :root{color-scheme:light;--bg:#F4F7FB;--ink:#142c58;--word:#183666;--dim:#b8cbe4;--gold:#ffb20a;--halo:#fbc447;--cycle:5.6s}
+  @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#09090B;--ink:#f4f6ff;--word:#f0d996;--dim:#474b5c;--gold:#ffce62;--halo:#ffc34b}}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+  body{display:grid;place-items:center;min-width:0;min-height:0;user-select:none;-webkit-user-select:none;touch-action:none}
+  svg{display:block;width:100vw;height:100vh;max-width:100%;max-height:100%;overflow:hidden}
+  text{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans KR","Malgun Gothic",sans-serif}
+  .app-name{font-weight:800;font-size:25px;fill:var(--ink);letter-spacing:-1px;text-anchor:middle}
+  .word{font-size:18px;font-weight:800;fill:var(--word);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:2.5px;stroke-linejoin:round}
+  .page-word{font-size:15px;font-weight:750;fill:#173362;text-anchor:middle}
+  /* All movement is eased and restrained; loading dots run on their own clock. */
+  .rock{transform-box:view-box;transform-origin:0px 0px;animation:rock var(--cycle) infinite ease-in-out}
+  @keyframes rock{
+    0%,100%{transform:rotate(-2deg)}
+    10%{transform:rotate(-9deg)}
+    26%{transform:rotate(7deg)}
+    42%{transform:rotate(-5deg)}
+    62%{transform:rotate(2deg)}
+    80%{transform:rotate(0deg)}
+  }
+  .valve{animation:press 1.05s infinite ease-in-out;transform-origin:center;transform-box:fill-box}
+  .valve.v2{animation-delay:-.35s}.valve.v3{animation-delay:-.70s}
+  @keyframes press{0%,100%{transform:translateY(0)}36%,64%{transform:translateY(6px)}}
+  .word-flight{opacity:0;animation:flight var(--cycle) infinite ease-in-out;animation-delay:var(--delay,0s);transform-origin:0 0;transform-box:view-box}
+  @keyframes flight{
+    0%,2%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.40)}
+    8%{opacity:1;transform:translate(var(--mx),var(--my)) rotate(var(--tilt)) scale(.95)}
+    17%{opacity:1;transform:translate(var(--ex),var(--ey)) rotate(0deg) scale(1)}
+    23%{opacity:.72;transform:translate(296px,326px) scale(.58)}
+    31%,100%{opacity:0;transform:translate(296px,326px) scale(.18)}
+  }
+  .trail{animation:trail var(--cycle) infinite ease-in-out;opacity:0}
+  @keyframes trail{0%,2%{opacity:0}10%,24%{opacity:.42}34%,100%{opacity:0}}
+  .closed{transform-origin:300px 325px;transform-box:view-box;animation:book-spin var(--cycle) infinite ease-in-out;opacity:0}
+  @keyframes book-spin {
+    0%,16%{opacity:0;transform:rotate(-10deg) scale(.62,.84)}
+    23%{opacity:.40;transform:rotate(-7deg) scale(.86,.96)}
+    27%{opacity:.8;transform:rotate(-4deg) scale(1)}
+    30%{opacity:1;transform:rotate(-2deg) scale(.08,1)}
+    33%{opacity:1;transform:rotate(0deg) scale(-.86,1)}
+    36%{opacity:1;transform:rotate(1deg) scale(.08,1)}
+    39%,41%{opacity:1;transform:rotate(0deg) scale(1)}
+    46%,100%{opacity:0;transform:scale(.72,1)}
+  }
+  .book-front{animation:front-face var(--cycle) infinite step-end}
+  .book-back{animation:back-face var(--cycle) infinite step-end;opacity:0}
+  @keyframes front-face{0%,30.5%{opacity:1}31%,35.5%{opacity:0}36%,100%{opacity:1}}
+  @keyframes back-face{0%,30.5%{opacity:0}31%,35.5%{opacity:1}36%,100%{opacity:0}}
+  .orbit{transform-box:fill-box;transform-origin:center;animation:orbit var(--cycle) infinite ease-in-out;opacity:0}
+  @keyframes orbit{0%,22%{opacity:0;transform:rotate(-20deg) scale(.86)}30%,39%{opacity:.62;transform:rotate(-8deg) scale(1)}47%,100%{opacity:0;transform:rotate(7deg) scale(1.05)}}
+  .open{opacity:0;animation:open-appear var(--cycle) infinite ease-in-out}
+  @keyframes open-appear{0%,39%{opacity:0}46%,93%{opacity:1}100%{opacity:0}}
+  .left-page,.right-page{transform-box:view-box;transform-origin:302px 333px;animation:unfold var(--cycle) infinite cubic-bezier(.22,.60,.32,1)}
+  @keyframes unfold{0%,39%{transform:scale(.12,1)}47%,100%{transform:scale(1,1)}}
+  /* Three complete right-to-left page turns, with a pause between each.
+     The readable spread changes at the edge-on midpoint of every turn. */
+  .turn-page{transform-box:view-box;transform-origin:302px 333px;animation:turn var(--cycle) infinite ease-in-out;opacity:0}
+  @keyframes turn{
+    0%,47%{opacity:0;transform:scaleX(1) rotate(0deg)}
+    48%{opacity:1;transform:scaleX(1) rotate(0deg)}
+    53.5%{opacity:1;transform:scaleX(.035) rotate(-1deg)}
+    59%{opacity:1;transform:scaleX(-1) rotate(0deg)}
+    60%{opacity:0;transform:scaleX(-1) rotate(0deg)}
+    61%{opacity:0;transform:scaleX(1) rotate(0deg)}
+    63%{opacity:1;transform:scaleX(1) rotate(0deg)}
+    68.5%{opacity:1;transform:scaleX(.035) rotate(-1deg)}
+    74%{opacity:1;transform:scaleX(-1) rotate(0deg)}
+    75%{opacity:0;transform:scaleX(-1) rotate(0deg)}
+    76%{opacity:0;transform:scaleX(1) rotate(0deg)}
+    78%{opacity:1;transform:scaleX(1) rotate(0deg)}
+    83.5%{opacity:1;transform:scaleX(.035) rotate(-1deg)}
+    89%{opacity:1;transform:scaleX(-1) rotate(0deg)}
+    90%,100%{opacity:0;transform:scaleX(-1) rotate(0deg)}
+  }
+  .spread{opacity:0}
+  .spread.p0{opacity:1;animation:spread0 var(--cycle) infinite step-end}
+  .spread.p1{animation:spread1 var(--cycle) infinite step-end}
+  .spread.p2{animation:spread2 var(--cycle) infinite step-end}
+  .spread.p3{animation:spread3 var(--cycle) infinite step-end}
+  @keyframes spread0{0%{opacity:1}53.5%,100%{opacity:0}}
+  @keyframes spread1{0%{opacity:0}53.5%{opacity:1}68.5%,100%{opacity:0}}
+  @keyframes spread2{0%{opacity:0}68.5%{opacity:1}83.5%,100%{opacity:0}}
+  @keyframes spread3{0%{opacity:0}83.5%,100%{opacity:1}}
+  /* Continuous, soft star twinkles, independent of the main story. */
+  .sparkle{fill:var(--gold);transform-box:fill-box;transform-origin:center;animation:spark 2.2s infinite ease-in-out;opacity:.35}
+  .sparkle.s2{animation-delay:-.70s}.sparkle.s3{animation-delay:-1.40s}.sparkle.s4{animation-delay:-1.05s}
+  @keyframes spark{0%,100%{opacity:.28;transform:scale(.55)}50%{opacity:1;transform:scale(1.17)}}
+  /* Exactly one travelling highlight every 0.6 seconds; never waits for the book. */
+  .dot{fill:var(--dim);transform-box:fill-box;transform-origin:center;animation:dot 1.8s infinite linear}
+  .dot.d2{animation-delay:.6s}.dot.d3{animation-delay:1.2s}
+  @keyframes dot{0%{fill:var(--dim);transform:scale(1)}7%,25%{fill:var(--gold);transform:scale(1.12)}33.333%,100%{fill:var(--dim);transform:scale(1)}}
+  @media(prefers-reduced-motion:reduce){
+    .rock,.valve,.word-flight,.trail,.closed,.book-front,.book-back,.orbit,.open,.left-page,.right-page,.turn-page,.sparkle,.dot,.spread{animation:none}
+    .rock{transform:rotate(-2deg)}.word-flight,.trail,.closed,.orbit,.turn-page{opacity:0}.open,.sparkle,.spread.p0{opacity:1}
+    .dot{fill:var(--gold)}
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 711.111" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title description">
+<title id="title">서호영단어&amp;트럼펫 운지법</title>
+<desc id="description">금빛 트럼펫이 마우스피스의 입 닿는 점을 중심으로 자연스럽게 위아래로 기울어집니다. 피스톤이 눌리며 나온 영어 단어가 모여 회전하는 영단어장이 되고, 책이 펼쳐지고 세 번 천천히 페이지가 넘어갑니다.</desc>
+<defs>
+  <linearGradient id="tube" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#9b5606"/><stop offset=".16" stop-color="#f5a820"/><stop offset=".32" stop-color="#fff4b6"/><stop offset=".5" stop-color="#ffc63a"/><stop offset=".76" stop-color="#e38b0c"/><stop offset=".92" stop-color="#b46507"/><stop offset="1" stop-color="#f4b330"/>
+  </linearGradient>
+  <linearGradient id="bell" x1="0" y1="0" x2=".12" y2="1"><stop stop-color="#ffe69a"/><stop offset=".33" stop-color="#ffcc45"/><stop offset=".55" stop-color="#f7a617"/><stop offset=".78" stop-color="#b96b08"/><stop offset="1" stop-color="#ffee9a"/></linearGradient>
+  <radialGradient id="inside"><stop stop-color="#ffd858"/><stop offset=".63" stop-color="#d78809"/><stop offset="1" stop-color="#8f4705"/></radialGradient>
+  <linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5c0"/><stop offset=".38" stop-color="#f9bd36"/><stop offset=".74" stop-color="#d88b14"/><stop offset="1" stop-color="#fff0a8"/></linearGradient>
+  <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#294c83"/><stop offset=".48" stop-color="#153363"/><stop offset="1" stop-color="#101f45"/></linearGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fffef1"/><stop offset=".7" stop-color="#fff1bd"/><stop offset="1" stop-color="#eac971"/></linearGradient>
+  <linearGradient id="pageFold" x1="0" y1="0" x2="1" y2=".5"><stop stop-color="#e7be59"/><stop offset=".44" stop-color="#fff9da"/><stop offset="1" stop-color="#fffae5"/></linearGradient>
+  <linearGradient id="ray" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f4ad13" stop-opacity="0"/><stop offset=".38" stop-color="#ffd56e" stop-opacity=".7"/><stop offset="1" stop-color="#ffd56e" stop-opacity="0"/></linearGradient>
+  <path id="star" d="M0-9 Q1.5-1.8 9 0 Q1.5 1.8 0 9 Q-1.5 1.8-9 0 Q-1.5-1.8 0-9Z"/>
+</defs>
+<!-- The outer translate is constant. The inner group rotates about (0,0): the mouthpiece lip-contact point. -->
+<g id="trumpet-pivot" transform="translate(23 326)">
+  <g id="trumpet-rock" class="rock">
+    <!-- main mouthpipe and tuning loop: shadow outlines & brass highlights -->
+    <path d="M8 0H58 C85 0 109 3 130 0 H147" fill="none" stroke="#9f5706" stroke-width="13" stroke-linecap="round"/>
+    <path d="M8 0H58 C85 0 109 3 130 0 H147" fill="none" stroke="url(#tube)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M28 2 C9 9 12 36 34 39H131 C156 39 157 9 137 4" fill="none" stroke="#9b5505" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 2 C9 9 12 36 34 39H131 C156 39 157 9 137 4" fill="none" stroke="url(#tube)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 3 C17 12 19 33 35 35H131 C143 35 151 21 144 12" fill="none" stroke="#ffdf78" stroke-width="2.1" stroke-linecap="round" opacity=".9"/>
+    <!-- flared bell -->
+    <path d="M117-6 C140-7 153-17 171-35 Q181-43 185-29 L185 29 Q181 43 171 35 C153 17 140 7 117 6 Z" fill="url(#bell)" stroke="#a75b05" stroke-width="1.5"/>
+    <path d="M118-4 Q153-8 176-32" stroke="#fff4b7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="183" cy="0" rx="10.8" ry="36" fill="url(#inside)" stroke="#ffda74" stroke-width="2.6"/>
+    <ellipse cx="184" cy="0" rx="8" ry="32" fill="none" stroke="#a95b07" stroke-width="1.4" opacity=".7"/>
+    <!-- valve casings and sliding pistons, exactly three -->
+    <g fill="url(#tube)" stroke="#a45a07" stroke-width="1.2">
+      <rect x="58" y="-19" width="12" height="58" rx="4"/>
+      <rect x="79" y="-19" width="12" height="58" rx="4"/>
+      <rect x="100" y="-19" width="12" height="58" rx="4"/>
+      <rect x="56.5" y="37" width="15" height="6" rx="2"/>
+      <rect x="77.5" y="37" width="15" height="6" rx="2"/>
+      <rect x="98.5" y="37" width="15" height="6" rx="2"/>
+    </g>
+    <g stroke="#fff0a4" stroke-width="1.8" stroke-linecap="round"><path d="M61-14V30"/><path d="M82-14V30"/><path d="M103-14V30"/></g>
+    <g class="valve v1"><path d="M64-19V-39" stroke="#9a5808" stroke-width="5"/><path d="M64-19V-39" stroke="#f8ce5c" stroke-width="2.5"/><ellipse cx="64" cy="-39" rx="10" ry="3.9" fill="url(#goldEdge)" stroke="#a76408" stroke-width="1.2"/><path d="M57-40Q64-42 71-40" fill="none" stroke="#fff3b7" stroke-width="1.1"/></g>
+    <g class="valve v2"><path d="M85-19V-39" stroke="#9a5808" stroke-width="5"/><path d="M85-19V-39" stroke="#f8ce5c" stroke-width="2.5"/><ellipse cx="85" cy="-39" rx="10" ry="3.9" fill="url(#goldEdge)" stroke="#a76408" stroke-width="1.2"/><path d="M78-40Q85-42 92-40" fill="none" stroke="#fff3b7" stroke-width="1.1"/></g>
+    <g class="valve v3"><path d="M106-19V-39" stroke="#9a5808" stroke-width="5"/><path d="M106-19V-39" stroke="#f8ce5c" stroke-width="2.5"/><ellipse cx="106" cy="-39" rx="10" ry="3.9" fill="url(#goldEdge)" stroke="#a76408" stroke-width="1.2"/><path d="M99-40Q106-42 113-40" fill="none" stroke="#fff3b7" stroke-width="1.1"/></g>
+    <rect x="45" y="21" width="79" height="13" rx="6.5" fill="none" stroke="#9d5604" stroke-width="8"/>
+    <rect x="45" y="21" width="79" height="13" rx="6.5" fill="none" stroke="url(#tube)" stroke-width="5.7"/>
+    <path d="M49 23H119" stroke="#fff2a4" stroke-width="1.5" stroke-linecap="round"/>
+    <!-- Mouthpiece rotates with the rigid trumpet around its lip-contact center (0,0). -->
+    <g id="mouthpiece">
+      <path d="M0-8 Q-4-7-4 0 Q-4 7 0 8 L4 6 4 3 13 2 13-2 4-3 4-6Z" fill="url(#tube)" stroke="#a75e05" stroke-width="1.25"/>
+      <ellipse cx="0" cy="0" rx="2.9" ry="7" fill="none" stroke="#ffe8a2" stroke-width="1.4"/>
+    </g>
+  </g>
+</g>
+<!-- Sound trails and flying vocabulary. Each word begins near the bell, ends at the book. -->
+<g class="trail" fill="none" stroke="url(#ray)" stroke-width="3" stroke-linecap="round">
+  <path d="M203 291 Q253 246 332 279"/><path d="M214 324 Q264 276 348 325"/><path d="M204 365 Q250 390 339 355"/>
+</g>
+<g class="word-flight" style="--sx:205px;--sy:301px;--mx:244px;--my:270px;--ex:288px;--ey:276px;--tilt:-6deg;--delay:0s"><text class="word">apple</text></g>
+<g class="word-flight" style="--sx:207px;--sy:304px;--mx:244px;--my:308px;--ex:335px;--ey:304px;--tilt:5deg;--delay:.12s"><text class="word">dream</text></g>
+<g class="word-flight" style="--sx:208px;--sy:314px;--mx:247px;--my:339px;--ex:280px;--ey:329px;--tilt:-4deg;--delay:.24s"><text class="word">music</text></g>
+<g class="word-flight" style="--sx:209px;--sy:329px;--mx:258px;--my:368px;--ex:327px;--ey:352px;--tilt:4deg;--delay:.36s"><text class="word">learn</text></g>
+<g class="word-flight" style="--sx:209px;--sy:343px;--mx:246px;--my:390px;--ex:274px;--ey:376px;--tilt:-4deg;--delay:.48s"><text class="word">star</text></g>
+<g class="word-flight" style="--sx:208px;--sy:350px;--mx:271px;--my:251px;--ex:332px;--ey:260px;--tilt:5deg;--delay:.60s"><text class="word">book</text></g>
+<!-- Closed hardback: translucent words collect, then the book flips around its vertical axis. -->
+<g id="closed-book" class="closed">
+  <g class="book-front">
+    <path d="M254 271 L346 258 Q355 257 355 267 L355 371 Q355 381 345 383 L269 397 Q250 397 249 380 L249 284 Q249 276 254 271Z" fill="#0e2045" stroke="#102447" stroke-width="1.8"/>
+    <path d="M258 274 L338 261 Q349 260 351 267 L343 278 L266 289Z" fill="#fff1c2" stroke="#daaf4f" stroke-width="1.6"/>
+    <path d="M264 277L345 265M267 281L345 270" stroke="#c5a057" stroke-width="1"/>
+    <path d="M270 285 L346 272 Q352 271 352 278 L352 371 Q352 376 347 377 L269 391Z" fill="url(#navy)" stroke="#0b1d3f" stroke-width="2"/>
+    <path d="M268 285 Q251 287 251 280 L251 380 Q251 391 268 392Z" fill="url(#navy)" stroke="#243e68" stroke-width="1.8"/>
+    <path d="M254 291L266 296V305L254 300ZM254 368L266 373V382L254 377Z" fill="url(#goldEdge)"/>
+    <path d="M278 294L345 283V369L278 382Z" fill="none" stroke="url(#goldEdge)" stroke-width="2" stroke-linejoin="round"/>
+    <g transform="rotate(-8 311 329)" fill="#ffd269" font-weight="850" font-size="18" text-anchor="middle"><text x="311" y="320">WORD</text><text x="311" y="342">BOOK</text></g>
+    <g transform="translate(312 361)" stroke="#ffcf5f" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M0 6Q-8-3-20-2Q-12-10 0 0Q12-10 20-2Q8-3 0 6Z"/><path d="M0 7V1"/></g>
+    <path d="M272 288L272 385" stroke="#6088b8" stroke-width="1.1" opacity=".65"/>
+  </g>
+  <g class="book-back">
+    <path d="M254 271L346 258Q355 257 355 267V371Q355 381 345 383L269 397Q250 397 249 380V284Q249 276 254 271Z" fill="url(#navy)" stroke="#0b1d3f" stroke-width="2"/>
+    <path d="M264 280L345 268V371L264 387Z" fill="none" stroke="url(#goldEdge)" stroke-width="2"/>
+    <path d="M270 292L331 282M270 302L325 292M270 312L331 302" stroke="#f6c55c" stroke-width="2" opacity=".8"/>
+  </g>
+</g>
+<ellipse class="orbit" cx="302" cy="334" rx="65" ry="24" fill="none" stroke="url(#goldEdge)" stroke-width="3.7" transform="rotate(-15 302 334)" stroke-linecap="round" stroke-dasharray="170 32"/>
+<!-- Open pages, hinged at the central spine. -->
+<g id="open-book" class="open">
+  <g class="left-page">
+    <path d="M302 296 Q277 277 233 281 L229 378 Q274 379 302 397Z" fill="url(#navy)" stroke="#0e2045" stroke-width="2"/>
+    <path d="M301 300Q278 280 236 283L234 371Q276 372 302 391Z" fill="url(#paper)" stroke="#d4a63f" stroke-width="2"/>
+    <path d="M238 375Q276 375 302 393M237 377Q276 378 302 395" fill="none" stroke="#f3cc68" stroke-width="1.25"/>
+    <g class="spread p0"><text class="page-word" x="270" y="324">apple</text><text class="page-word" x="269" y="349">dream</text></g>
+    <g class="spread p1"><text class="page-word" x="270" y="324">star</text><text class="page-word" x="269" y="349">book</text></g>
+    <g class="spread p2"><text class="page-word" x="270" y="324">river</text><text class="page-word" x="269" y="349">tree</text></g>
+    <g class="spread p3"><text class="page-word" x="270" y="324">hope</text><text class="page-word" x="269" y="349">brave</text></g>
+    <path d="M248 331Q268 328 289 334M247 356Q269 353 289 360" fill="none" stroke="#c79b39" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+  <g class="right-page">
+    <path d="M302 296Q328 277 372 281L376 378Q330 379 302 397Z" fill="url(#navy)" stroke="#0e2045" stroke-width="2"/>
+    <path d="M303 300Q327 280 369 283L371 371Q330 372 302 391Z" fill="url(#paper)" stroke="#d4a63f" stroke-width="2"/>
+    <path d="M303 393Q330 375 367 375M303 395Q330 378 368 377" fill="none" stroke="#f3cc68" stroke-width="1.25"/>
+    <g class="spread p0"><text class="page-word" x="337" y="324">music</text><text class="page-word" x="338" y="349">learn</text></g>
+    <g class="spread p1"><text class="page-word" x="337" y="324">light</text><text class="page-word" x="338" y="349">sky</text></g>
+    <g class="spread p2"><text class="page-word" x="337" y="324">friend</text><text class="page-word" x="338" y="349">smile</text></g>
+    <g class="spread p3"><text class="page-word" x="337" y="324">world</text><text class="page-word" x="338" y="349">hello</text></g>
+    <path d="M317 334Q338 328 358 331M317 360Q338 353 359 356" fill="none" stroke="#c79b39" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+  <path d="M302 302V391" stroke="#c59931" stroke-width="1.4" fill="none"/>
+  <g class="turn-page">
+    <path d="M302 300Q328 266 369 282Q355 322 371 371Q330 372 302 391Z" fill="url(#pageFold)" stroke="#d6aa44" stroke-width="1.3"/>
+    <path d="M307 298Q336 274 365 284" stroke="#fffbe7" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+    <path d="M316 328Q338 317 356 320M316 349Q338 338 356 341" stroke="#cfa850" stroke-width="1.25" fill="none" stroke-linecap="round" opacity=".55"/>
+  </g>
+</g>
+<g aria-hidden="true">
+  <use href="#star" x="222" y="242" class="sparkle"/>
+  <use href="#star" x="365" y="254" class="sparkle s2"/>
+  <use href="#star" x="225" y="389" class="sparkle s3"/>
+  <use href="#star" x="370" y="400" class="sparkle s4"/>
+</g>
+<text class="app-name" x="200" y="454">서호영단어&amp;트럼펫 운지법</text>
+<g aria-hidden="true"><circle class="dot" cx="182" cy="482" r="4.3"/><circle class="dot d2" cx="200" cy="482" r="4.3"/><circle class="dot d3" cx="218" cy="482" r="4.3"/></g>
+</svg>
+</body>
+</html>
