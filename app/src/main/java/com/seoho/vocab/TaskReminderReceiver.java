@@ -224,13 +224,11 @@ public class TaskReminderReceiver extends BroadcastReceiver {
 
         if (bebe != null) {
             builder.setLargeIcon(bebe);
-            if (!evening) {
-                // 오후 3시: 큰 그림 배너 (펼쳤을 때)
-                builder.setStyle(new NotificationCompat.BigPictureStyle()
-                        .bigPicture(bebe)
-                        .bigLargeIcon((Bitmap) null)
-                        .setSummaryText(body));
-            }
+            // 15시/20시 모두 큰 그림 배너 (펼쳤을 때)
+            builder.setStyle(new NotificationCompat.BigPictureStyle()
+                    .bigPicture(bebe)
+                    .bigLargeIcon((Bitmap) null)
+                    .setSummaryText(body));
         }
 
         NotificationManagerCompat.from(context).notify(notificationId, builder.build());

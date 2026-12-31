@@ -7192,6 +7192,500 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
       background: rgba(15, 15, 20, 0.78);
     }
 
+  
+    /* === Trumpet Sheet Speed Quiz === */
+    .trumpet-home-card {
+      margin-top: 10px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.14);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+    .trumpet-home-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .trumpet-home-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%);
+      border: 1px solid rgba(180, 83, 9, 0.25);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.28);
+    }
+    .trumpet-home-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #78350F;
+      letter-spacing: -0.02em;
+    }
+    .trumpet-home-sub {
+      margin: 1px 0 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #B45309;
+    }
+    .trumpet-home-best {
+      display: none;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      color: #92400E;
+      font-size: 10px;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .trumpet-home-best.has-record {
+      display: inline-block;
+    }
+    .trumpet-top5-badge {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #D97706;
+      background: linear-gradient(135deg, #FEF08A 0%, #FBBF24 100%);
+      color: #451A03;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
+      white-space: nowrap;
+    }
+    :root[data-theme="dark"] .trumpet-home-card {
+      background: linear-gradient(135deg, #292112 0%, #3A2A10 100%);
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.16);
+    }
+    :root[data-theme="dark"] .trumpet-home-title { color: #FEF3C7; }
+    :root[data-theme="dark"] .trumpet-home-sub { color: #FCD34D; }
+    :root[data-theme="dark"] .trumpet-home-best {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FDE68A;
+    }
+
+    /* #screenQuiz TRUMPET_QUIZ mode toggle */
+    #screenQuiz.is-trumpet-quiz > .card-tight,
+    #screenQuiz.is-trumpet-quiz > #quizCard,
+    #screenQuiz.is-trumpet-quiz > #carQuizHeader,
+    #screenQuiz.is-trumpet-quiz > #carQuizCard {
+      display: none !important;
+    }
+    #screenQuiz:not(.is-trumpet-quiz) > #trumpetQuizHeader,
+    #screenQuiz:not(.is-trumpet-quiz) > #trumpetQuizCard {
+      display: none !important;
+    }
+
+    .trumpet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--card-bg, #FFFFFF);
+      border: 1px solid var(--line, #E2E8F0);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .trumpet-back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--line, #E2E8F0);
+      background: var(--surface, #F8FAFC);
+      color: var(--ink, #0F172A);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .trumpet-title {
+      flex: 1;
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink, #0F172A);
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+    .trumpet-progress-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%);
+      border: 1.5px solid #D97706;
+      color: #451A03;
+      font-size: 12.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .trumpet-quiz-card {
+      background: var(--card-bg, #FFFFFF);
+      border: 1px solid var(--line, #E2E8F0);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .trumpet-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .trumpet-diff-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--surface-alt, #F1F5F9);
+      border: 1px solid var(--line, #E2E8F0);
+    }
+    .trumpet-diff-btn {
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted, #64748B);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .trumpet-diff-btn.active {
+      background: linear-gradient(135deg, #FEF08A 0%, #FBBF24 100%);
+      color: #451A03;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.28);
+    }
+    .trumpet-timer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .trumpet-timer-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-alt, #E2E8F0);
+      overflow: hidden;
+    }
+    .trumpet-timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10B981 0%, #F59E0B 65%, #EF4444 100%);
+      transition: width 0.08s linear;
+    }
+    .trumpet-timer-num {
+      width: 38px;
+      text-align: right;
+      font-size: 12.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink, #0F172A);
+      flex-shrink: 0;
+    }
+    .trumpet-auto-toggle {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line, #CBD5E1);
+      background: var(--surface, #F8FAFC);
+      color: var(--muted, #64748B);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .trumpet-auto-toggle.on {
+      background: #ECFDF5;
+      border-color: #10B981;
+      color: #047857;
+    }
+    :root[data-theme="dark"] .trumpet-auto-toggle.on {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #34D399;
+      color: #6EE7B7;
+    }
+
+    .trumpet-staff-box {
+      width: 100%;
+      border-radius: 16px;
+      background: #FAF8F2;
+      border: 1.5px solid #E7DEC8;
+      padding: 6px 8px;
+      box-shadow: inset 0 1px 4px rgba(120, 53, 15, 0.06);
+    }
+    .trumpet-staff-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .trumpet-status-line {
+      min-height: 22px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-sub, #334155);
+      margin: 0;
+    }
+    .trumpet-status-line.is-ok { color: #059669; }
+    .trumpet-status-line.is-bad { color: #E11D48; }
+    :root[data-theme="dark"] .trumpet-status-line.is-ok { color: #34D399; }
+    :root[data-theme="dark"] .trumpet-status-line.is-bad { color: #FB7185; }
+
+    .trumpet-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .trumpet-key-btn {
+      padding: 15px 4px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line, #CBD5E1);
+      background: var(--surface, #F8FAFC);
+      color: var(--ink, #0F172A);
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .trumpet-key-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.08);
+    }
+    .trumpet-key-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    :root[data-theme="dark"] .trumpet-key-btn {
+      background: #27272A;
+      border-color: #3F3F46;
+      color: #F4F4F5;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+    .trumpet-next-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #D97706;
+      background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%);
+      color: #451A03;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .trumpet-result-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .trumpet-result-hero {
+      padding: 14px;
+      border-radius: 16px;
+      text-align: center;
+      border: 1.5px solid #FBBF24;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    }
+    :root[data-theme="dark"] .trumpet-result-hero {
+      background: linear-gradient(135deg, #2B210E 0%, #3E2B0E 100%);
+    }
+    .trumpet-result-hero h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #78350F;
+    }
+    :root[data-theme="dark"] .trumpet-result-hero h3 { color: #FEF3C7; }
+    .trumpet-result-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .trumpet-metric-box {
+      padding: 8px 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    :root[data-theme="dark"] .trumpet-metric-box {
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .trumpet-metric-box b {
+      display: block;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink, #0F172A);
+    }
+    .trumpet-metric-box span {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted, #64748B);
+    }
+    .trumpet-top5-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .trumpet-top5-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: var(--surface, #F8FAFC);
+      border: 1px solid var(--line, #E2E8F0);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .trumpet-top5-row.is-new {
+      border-color: #F59E0B;
+      background: #FFFBEB;
+      color: #78350F;
+    }
+    :root[data-theme="dark"] .trumpet-top5-row.is-new {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FEF3C7;
+    }
+    .trumpet-result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .trumpet-btn-ghost {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line, #CBD5E1);
+      background: var(--surface, #F8FAFC);
+      color: var(--ink, #0F172A);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .trumpet-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 12500;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .trumpet-modal-backdrop.is-open { display: flex; }
+    .trumpet-modal-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 20px;
+      background: var(--card-bg, #FFFFFF);
+      border: 1.5px solid #FBBF24;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    @media (min-width: 520px) {
+      .trumpet-modal-backdrop {
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        width: 100% !important;
+        max-width: 460px !important;
+      }
+    }
+
+  
+    /* Trumpet Ready Screen */
+    .trumpet-ready-area {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .trumpet-ready-area.hidden,
+    .trumpet-controls.hidden {
+      display: none !important;
+    }
+    .trumpet-ready-hero {
+      text-align: center;
+      padding: 12px 10px 6px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    :root[data-theme="dark"] .trumpet-ready-hero {
+      background: linear-gradient(135deg, #292112 0%, #3A2A10 100%);
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+    .trumpet-ready-icon {
+      font-size: 32px;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .trumpet-ready-sub {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #92400E;
+    }
+    :root[data-theme="dark"] .trumpet-ready-sub { color: #FCD34D; }
+    .trumpet-ready-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .trumpet-ready-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: var(--surface, #F8FAFC);
+      border: 1px solid var(--line, #E2E8F0);
+    }
+    .trumpet-ready-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted, #64748B);
+    }
+    .trumpet-start-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1.5px solid #D97706;
+      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+      color: #451A03;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.32);
+    }
+    .trumpet-start-btn:active { transform: scale(0.98); }
   </style>
   <script>
     (function () {
@@ -7226,7 +7720,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
               <span id="headerMasteryGain" class="mastery-gain-badge mastery-gain-blink hidden" aria-live="polite"></span>
             </div>
             <div class="header-row-3">
-              <span id="imgBadge" class="proto-badge">이미지 978장</span>
+              <span id="imgBadge" class="proto-badge">이미지 885장</span>
               <span id="syncBadge" class="sync-badge offline">오프라인 임시 저장</span><span id="syncDiagLine" style="display:none;font-size:10px;line-height:1.25;color:#B45309;margin-left:4px;word-break:break-all"></span>
             </div>
           </div>
@@ -7488,12 +7982,131 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
             </div>
             <span class="home-log-arrow">›</span>
           </button>
+
+          <div id="homeTrumpetQuizCard" class="trumpet-home-card btn-press" role="button" tabindex="0" aria-label="트럼펫 악보 스피드 퀴즈 시작">
+            <div class="trumpet-home-left">
+              <span class="trumpet-home-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 36" width="24" height="19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="trpGoldGrad" x1="4" y1="10" x2="44" y2="26" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FEF9C3"/>
+                      <stop offset="45%" stop-color="#FBBF24"/>
+                      <stop offset="100%" stop-color="#B45309"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Mouthpiece & main pipe -->
+                  <path d="M4 16H33L42 8V28L33 20H4V16Z" fill="url(#trpGoldGrad)" stroke="#78350F" stroke-width="1.6" stroke-linejoin="round"/>
+                  <rect x="2" y="14.5" width="3" height="7" rx="1.2" fill="#FEF08A" stroke="#78350F" stroke-width="1.2"/>
+                  <!-- Loop tubing -->
+                  <path d="M12 20V25C12 27.2 13.8 29 16 29H24C26.2 29 28 27.2 28 25V20" stroke="#92400E" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M12 20V25C12 27.2 13.8 29 16 29H24C26.2 29 28 27.2 28 25V20" stroke="#FDE047" stroke-width="1.6" stroke-linecap="round"/>
+                  <!-- 3 valves -->
+                  <rect x="17" y="10" width="2.6" height="10" rx="1" fill="#FDE047" stroke="#78350F" stroke-width="1"/>
+                  <rect x="21" y="10" width="2.6" height="10" rx="1" fill="#FDE047" stroke="#78350F" stroke-width="1"/>
+                  <rect x="25" y="10" width="2.6" height="10" rx="1" fill="#FDE047" stroke="#78350F" stroke-width="1"/>
+                  <circle cx="18.3" cy="9" r="1.5" fill="#FEF9C3" stroke="#78350F" stroke-width="0.9"/>
+                  <circle cx="22.3" cy="9" r="1.5" fill="#FEF9C3" stroke="#78350F" stroke-width="0.9"/>
+                  <circle cx="26.3" cy="9" r="1.5" fill="#FEF9C3" stroke="#78350F" stroke-width="0.9"/>
+                  <!-- Bell rim -->
+                  <ellipse cx="42" cy="18" rx="2.4" ry="10" fill="#78350F" opacity="0.28"/>
+                  <ellipse cx="42" cy="18" rx="1.6" ry="9" fill="#FEF08A" opacity="0.5"/>
+                </svg>
+              </span>
+              <div>
+                <p class="trumpet-home-title">트럼펫 악보 스피드 퀴즈</p>
+                <p class="trumpet-home-sub">높은음자리표 F3~F6 · 10문제<span id="homeTrumpetBestChip" class="trumpet-home-best"></span></p>
+              </div>
+            </div>
+            <button id="homeTrumpetTop5Btn" type="button" class="trumpet-top5-badge btn-press">TOP 5</button>
+          </div>
         </div>
+
 
       </section>
 
       <!-- Screen 2: Quiz Card -->
       <section id="screenQuiz" class="screen hidden">
+        <div id="trumpetQuizHeader" class="trumpet-header">
+          <button id="trumpetBackBtn" type="button" class="trumpet-back-btn btn-press" aria-label="홈으로 돌아가기">‹</button>
+          <h2 class="trumpet-title">트럼펫 악보 퀴즈</h2>
+          <span id="trumpetProgressPill" class="trumpet-progress-pill">1 / 10</span>
+        </div>
+
+        <div id="trumpetQuizCard" class="trumpet-quiz-card">
+          <div id="trumpetReadyArea" class="trumpet-ready-area hidden">
+            <div class="trumpet-ready-hero">
+              <div class="trumpet-ready-icon" aria-hidden="true">🎺</div>
+              <p class="trumpet-ready-sub">높은음자리표 F3~F6 · 10문제 단위 · 옥타브 구분 없음</p>
+            </div>
+            <div class="trumpet-ready-block">
+              <span class="trumpet-ready-label">난이도 선택</span>
+              <div class="trumpet-diff-seg" role="tablist" aria-label="준비 화면 난이도 선택">
+                <button type="button" class="trumpet-diff-btn" data-trp-ready-diff="easy">쉬움 (1음/3초)</button>
+                <button type="button" class="trumpet-diff-btn" data-trp-ready-diff="medium">중간 (2음/3초)</button>
+                <button type="button" class="trumpet-diff-btn" data-trp-ready-diff="hard">어려움 (3음/4초)</button>
+              </div>
+            </div>
+            <div class="trumpet-ready-toggle-row">
+              <span class="trumpet-ready-label">자동 넘김</span>
+              <button id="trumpetReadyAutoBtn" type="button" class="trumpet-auto-toggle on">자동 넘김 ON</button>
+            </div>
+            <div class="trumpet-ready-block">
+              <span id="trumpetReadyTop5Title" class="trumpet-ready-label">최단시간 TOP 5</span>
+              <div id="trumpetReadyTop5List" class="trumpet-top5-list"></div>
+            </div>
+            <button id="trumpetStartBtn" type="button" class="trumpet-start-btn btn-press">시작하기</button>
+          </div>
+
+          <div id="trumpetControls" class="trumpet-controls">
+            <div class="trumpet-diff-seg" role="tablist" aria-label="난이도 선택">
+              <button type="button" class="trumpet-diff-btn" data-trp-diff="easy">쉬움 (1음)</button>
+              <button type="button" class="trumpet-diff-btn" data-trp-diff="medium">중간 (2음)</button>
+              <button type="button" class="trumpet-diff-btn" data-trp-diff="hard">어려움 (3음)</button>
+            </div>
+            <div class="trumpet-timer-row">
+              <div class="trumpet-timer-track"><div id="trumpetTimerFill" class="trumpet-timer-fill"></div></div>
+              <span id="trumpetTimerNum" class="trumpet-timer-num">3.0초</span>
+              <button id="trumpetAutoToggleBtn" type="button" class="trumpet-auto-toggle on">자동 넘김 ON</button>
+            </div>
+          </div>
+
+          <div id="trumpetPlayArea">
+            <div id="trumpetStaffBox" class="trumpet-staff-box"></div>
+            <p id="trumpetStatusLine" class="trumpet-status-line" style="margin:8px 0 10px">계이름을 눌러주세요</p>
+            <div id="trumpetKeypad" class="trumpet-keypad">
+              <button type="button" class="trumpet-key-btn" data-trp-note="C">도</button>
+              <button type="button" class="trumpet-key-btn" data-trp-note="D">레</button>
+              <button type="button" class="trumpet-key-btn" data-trp-note="E">미</button>
+              <button type="button" class="trumpet-key-btn" data-trp-note="F">파</button>
+              <button type="button" class="trumpet-key-btn" data-trp-note="G">솔</button>
+              <button type="button" class="trumpet-key-btn" data-trp-note="A">라</button>
+              <button type="button" class="trumpet-key-btn" data-trp-note="B">시</button>
+              <button type="button" class="trumpet-key-btn" data-trp-note="C">도</button>
+            </div>
+            <button id="trumpetNextBtn" type="button" class="trumpet-next-btn hidden" style="margin-top:10px">다음 문제 ›</button>
+          </div>
+
+          <div id="trumpetResultPanel" class="trumpet-result-panel hidden">
+            <div class="trumpet-result-hero">
+              <h3 id="trumpetResultTitle">10 / 10 완료!</h3>
+              <p id="trumpetResultSub" style="margin:4px 0 0;font-size:12.5px;font-weight:700;color:var(--muted,#64748B)"></p>
+              <div class="trumpet-result-metrics">
+                <div class="trumpet-metric-box"><b id="trpResScore">10/10</b><span>정답 수</span></div>
+                <div class="trumpet-metric-box"><b id="trpResTotal">0.0초</b><span>총 시간</span></div>
+                <div class="trumpet-metric-box"><b id="trpResAvg">0.0초</b><span>평균 시간</span></div>
+              </div>
+            </div>
+            <div>
+              <p id="trpResTop5Label" style="margin:0 0 6px;font-size:12.5px;font-weight:900;color:var(--ink,#0F172A)">TOP 5 최단시간 기록</p>
+              <div id="trpResTop5List" class="trumpet-top5-list"></div>
+            </div>
+            <div class="trumpet-result-actions">
+              <button id="trumpetRetryBtn" type="button" class="trumpet-next-btn">다시 도전</button>
+              <button id="trumpetHomeBtn" type="button" class="trumpet-btn-ghost">홈으로</button>
+            </div>
+          </div>
+        </div>
+
         <div id="carQuizHeader" class="car-quiz-header">
           <button id="carQuizBackBtn" type="button" class="car-quiz-back-btn btn-press" aria-label="홈으로 돌아가기">‹</button>
           <h2 class="car-quiz-title">자동차 퀴즈</h2>
@@ -8006,6 +8619,21 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         </div>
       </div>
     </main>
+  </div>
+
+  <div id="trumpetTop5Modal" class="trumpet-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trpModalTitle">
+    <div class="trumpet-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <h3 id="trpModalTitle" style="margin:0;font-size:16px;font-weight:900;color:var(--ink,#0F172A)">트럼펫 퀴즈 TOP 5</h3>
+        <button id="trpModalCloseBtn" type="button" class="trumpet-back-btn" style="width:32px;height:32px;font-size:18px" aria-label="닫기">×</button>
+      </div>
+      <div class="trumpet-diff-seg" id="trpModalDiffTabs">
+        <button type="button" class="trumpet-diff-btn" data-trp-modal-diff="easy">쉬움 (1음)</button>
+        <button type="button" class="trumpet-diff-btn" data-trp-modal-diff="medium">중간 (2음)</button>
+        <button type="button" class="trumpet-diff-btn" data-trp-modal-diff="hard">어려움 (3음)</button>
+      </div>
+      <div id="trpModalTop5List" class="trumpet-top5-list"></div>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -8724,9 +9352,10 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           autoSpokenQuestionKey = "";
           if (typeof cancelPendingSpeech === "function") cancelPendingSpeech();
           var qScr = $("screenQuiz");
-          if (qScr) qScr.classList.remove("is-car-quiz");
+          if (qScr) { qScr.classList.remove("is-car-quiz"); qScr.classList.remove("is-trumpet-quiz"); }
+          if (typeof stopTrumpetTimers === "function") stopTrumpetTimers();
         }
-        if (name === "home") { revealedReviewMeanings = {}; renderHome(); }
+        if (name === "home") { revealedReviewMeanings = {}; renderHome(); if (typeof updateTrumpetHomeChip === "function") updateTrumpetHomeChip(); }
         if (name === "today" && typeof renderTodayList === "function") renderTodayList();
         if (name === "review") renderReviewList();
         if (name === "log") { renderLogScreen(); setTimeout(function(){ try{ if(document.activeElement) document.activeElement.blur(); window.scrollTo(0,0); }catch(e){} }, 50); }
@@ -10121,6 +10750,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         }
         session.hintLevel = 0;
         session.revealedIndices = {};
+        session.usedLetterHintCurrent = false;
         session.answeredCurrent = false;
         session.markedUnknownCurrent = false;
 
@@ -10144,9 +10774,8 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         $("hintSlots").innerHTML = "";
         $("hintCaption").textContent = "";
         $("hint1Label").textContent = "힌트 1 · 글자 수";
-        $("hint2Label").textContent = "힌트 2 · 철자 공개";
         $("hint1Btn").disabled = false;
-        $("hint2Btn").disabled = false;
+        updateHint2QuotaUI(0, Math.max(1, Math.floor(w.word.length / 2)), false);
 
         var input = $("answerInput");
         input.value = "";
@@ -10179,6 +10808,76 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         }
       }
 
+      var HINT_DAILY_KEY = "seoho_vocab_hint_daily_v1";
+      var HINT_DAILY_MAX = 5;
+
+      function isTodayCompleteOrBetter() {
+        if (typeof getTodayGoalTier !== "function") return false;
+        var tier = getTodayGoalTier();
+        return tier === "complete" || tier === "perfect";
+      }
+
+      function loadHintDailyUsage() {
+        var today = getTodayStr();
+        try {
+          var raw = localStorage.getItem(HINT_DAILY_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.date === today && typeof parsed.used === "number") {
+              return { date: today, used: Math.max(0, Math.floor(parsed.used)) };
+            }
+          }
+        } catch (e) {}
+        return { date: today, used: 0 };
+      }
+
+      function saveHintDailyUsage(used) {
+        var today = getTodayStr();
+        try {
+          localStorage.setItem(HINT_DAILY_KEY, JSON.stringify({ date: today, used: Math.max(0, Math.floor(used)) }));
+        } catch (e) {}
+      }
+
+      function getRemainingDailyHints() {
+        if (isTodayCompleteOrBetter()) return Infinity;
+        return Math.max(0, HINT_DAILY_MAX - loadHintDailyUsage().used);
+      }
+
+      function getMaxRevealForWord(len) {
+        return Math.max(1, Math.floor(len / 2));
+      }
+
+      function updateHint2QuotaUI(revealedCount, maxReveal, solved) {
+        var btn = $("hint2Btn");
+        var lbl = $("hint2Label");
+        if (!btn || !lbl) return;
+        var unlimited = isTodayCompleteOrBetter();
+        var rem = getRemainingDailyHints();
+        if (solved) {
+          btn.disabled = true;
+          lbl.textContent = "힌트 2 · 완료";
+        } else if (!unlimited && rem <= 0) {
+          btn.disabled = true;
+          lbl.textContent = "남은 힌트 0/" + HINT_DAILY_MAX;
+        } else if (revealedCount >= maxReveal) {
+          btn.disabled = true;
+          lbl.textContent = unlimited
+            ? "힌트 2 완료 (" + revealedCount + "/" + maxReveal + ")"
+            : "힌트 2 완료 (남은 " + rem + "/" + HINT_DAILY_MAX + ")";
+        } else {
+          btn.disabled = false;
+          if (unlimited) {
+            lbl.textContent = revealedCount === 0
+              ? "힌트 2 · 철자 공개"
+              : "힌트 2 · 철자 (" + revealedCount + "/" + maxReveal + ")";
+          } else {
+            lbl.textContent = revealedCount === 0
+              ? "힌트 2 · 철자 (남은 " + rem + "/" + HINT_DAILY_MAX + ")"
+              : "힌트 2 (" + revealedCount + "/" + maxReveal + " · 남은 " + rem + "/" + HINT_DAILY_MAX + ")";
+          }
+        }
+      }
+
       function renderHintSlots(newIndex, solved) {
         var w = getCurrentWord();
         if (!w) return;
@@ -10195,13 +10894,16 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
           return '<span class="' + cls + '">' + (isShown ? ch : "") + '</span>';
         }).join("");
 
-        var maxReveal = Math.max(1, letters.length - 1);
+        var maxReveal = getMaxRevealForWord(letters.length);
+        var remHints = getRemainingDailyHints();
         if (solved) {
           $("hintCaption").textContent = "완성! 총 " + letters.length + "글자";
+        } else if (!isTodayCompleteOrBetter() && remHints <= 0) {
+          $("hintCaption").textContent = "오늘 힌트 " + HINT_DAILY_MAX + "번을 모두 썼어요!";
         } else if (revealedCount === 0) {
-          $("hintCaption").textContent = "총 " + letters.length + "글자 · 힌트 2를 누르면 철자가 하나씩 공개돼요";
+          $("hintCaption").textContent = "총 " + letters.length + "글자 · 철자 힌트는 최대 " + maxReveal + "글자까지 공개돼요";
         } else if (revealedCount >= maxReveal) {
-          $("hintCaption").textContent = letters.length + "글자 중 " + revealedCount + "글자 공개됨 (거의 다 왔어요!)";
+          $("hintCaption").textContent = letters.length + "글자 중 절반(" + revealedCount + "글자)까지 공개됐어요";
         } else {
           $("hintCaption").textContent = letters.length + "글자 중 " + revealedCount + "글자 공개됨";
         }
@@ -10209,12 +10911,7 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         if (session.hintLevel >= 1) {
           $("hint1Label").textContent = letters.length + "글자 표시됨";
         }
-        if (revealedCount >= maxReveal && !solved) {
-          $("hint2Label").textContent = "힌트 2 완료";
-          $("hint2Btn").disabled = true;
-        } else {
-          $("hint2Label").textContent = revealedCount === 0 ? "힌트 2 · 철자 공개" : "힌트 2 · 철자 (" + revealedCount + "/" + maxReveal + ")";
-        }
+        updateHint2QuotaUI(revealedCount, maxReveal, solved);
       }
 
       var _hintScrollLockUntil = 0;
@@ -10249,12 +10946,18 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         if (!w) return;
         var wrapEl = $("hintSlotsWrap");
         var wasClosed = Boolean(wrapEl && wrapEl.classList.contains("hidden"));
-        if (session.hintLevel < 1) session.hintLevel = 1;
         var len = w.word.length;
-        var maxReveal = Math.max(1, len - 1);
-        if (Object.keys(session.revealedIndices).length >= maxReveal) {
+        var maxReveal = getMaxRevealForWord(len);
+        var curRevealed = Object.keys(session.revealedIndices).length;
+        if (!isTodayCompleteOrBetter() && getRemainingDailyHints() <= 0) {
+          updateHint2QuotaUI(curRevealed, maxReveal, false);
+          showToast("오늘 힌트 " + HINT_DAILY_MAX + "번을 모두 썼어요!");
+          return;
+        }
+        if (session.hintLevel < 1) session.hintLevel = 1;
+        if (curRevealed >= maxReveal) {
           renderHintSlots(-1, false);
-          showToast("마지막 한 글자는 직접 맞춰보세요!");
+          showToast("철자 힌트는 단어 절반(" + maxReveal + "글자)까지만 볼 수 있어요!");
           if (wasClosed && wrapEl && !wrapEl.classList.contains("hidden")) {
             scrollHintToTopAndFocus();
           }
@@ -10267,6 +10970,11 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         if (unrevealed.length > 0) {
           var pick = unrevealed[Math.floor(Math.random() * unrevealed.length)];
           session.revealedIndices[pick] = true;
+          session.usedLetterHintCurrent = true;
+          if (!isTodayCompleteOrBetter()) {
+            var usage = loadHintDailyUsage();
+            saveHintDailyUsage(usage.used + 1);
+          }
           renderHintSlots(pick, false);
           if (wasClosed && wrapEl && !wrapEl.classList.contains("hidden")) {
             scrollHintToTopAndFocus();
@@ -10441,27 +11149,54 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         }
 
         if (typed === w.word.toLowerCase()) {
-          session.correctCount += 1;
-          session.questionsDone += 1;
-          appState.todaySolved += 1;
-          recordStat(w.id, true);
-          var isPendingReview = (typeof getActiveUnknownIds === "function" && getActiveUnknownIds().indexOf(w.id) !== -1);
-          var shouldMaster = (session.mode === "REVIEW" || isPendingReview);
-          if (shouldMaster) {
-            markWordMastered(w.id, { skipSave: true, skipPush: true });
+          var usedLetterHint = Boolean(session.usedLetterHintCurrent) || Object.keys(session.revealedIndices || {}).length > 0;
+          if (usedLetterHint) {
+            session.markedUnknownCurrent = true;
+            session.questionsDone += 1;
+            appState.todaySolved += 1;
+            recordStat(w.id, false);
+            if (appState.wordStats && appState.wordStats[w.id]) {
+              appState.wordStats[w.id].unknownAt = Date.now();
+              if (String(appState.wordStats[w.id].studyStatus || "").toUpperCase() === "MASTERED") {
+                appState.wordStats[w.id].studyStatus = "LEARNING";
+              }
+            }
+            addToReviewQueue(w.id);
+            recordDailyOutcome(w.id, "unknown");
+            if (session.unknownIds.indexOf(w.id) === -1) {
+              session.unknownIds.push(w.id);
+            }
+            syncAllCountersUI();
+            saveState();
+            renderHintSlots(-1, true);
+            showAnswerFeedback("unknown", w);
+            $("feedbackStatus").textContent = "힌트를 사용해 복습 노트에 추가됐어요!";
+            showToast("힌트를 사용해 복습 노트에 추가됐어요!");
+            lockQuestionAndShowNext();
+            updateQuizProgressUI();
+          } else {
+            session.correctCount += 1;
+            session.questionsDone += 1;
+            appState.todaySolved += 1;
+            recordStat(w.id, true);
+            var isPendingReview = (typeof getActiveUnknownIds === "function" && getActiveUnknownIds().indexOf(w.id) !== -1);
+            var shouldMaster = (session.mode === "REVIEW" || isPendingReview);
+            if (shouldMaster) {
+              markWordMastered(w.id, { skipSave: true, skipPush: true });
+            }
+            recordDailyOutcome(w.id, "correct");
+            if (shouldMaster && typeof pushMasteredToSheet === "function") {
+              pushMasteredToSheet(w.id);
+            }
+            saveState();
+            renderHintSlots(-1, true);
+            showAnswerFeedback("correct", w);
+            if (shouldMaster) {
+              $("feedbackStatus").textContent = "🎉 정답! 암기 완료 처리했어요";
+            }
+            lockQuestionAndShowNext();
+            updateQuizProgressUI();
           }
-          recordDailyOutcome(w.id, "correct");
-          if (shouldMaster && typeof pushMasteredToSheet === "function") {
-            pushMasteredToSheet(w.id);
-          }
-          saveState();
-          renderHintSlots(-1, true);
-          showAnswerFeedback("correct", w);
-          if (shouldMaster) {
-            $("feedbackStatus").textContent = "🎉 정답! 암기 완료 처리했어요";
-          }
-          lockQuestionAndShowNext();
-          updateQuizProgressUI();
         } else {
           recordStat(w.id, false);
           saveState();
@@ -14914,6 +15649,664 @@ body{padding-bottom:max(16px, env(safe-area-inset-bottom, 0px))!important}
         setCarQuizDoneToday: setCarQuizDoneToday,
         getCarQuizRemainingToday: getCarQuizRemainingToday
       };
+
+    
+      // === Trumpet Sheet Speed Quiz (F3~F6, Treble Clef) ===
+      var TRUMPET_TOTAL_QUESTIONS = 10;
+      var TRUMPET_SETTINGS_KEY = "seoho_trumpet_settings_v1";
+      var TRUMPET_TOP5_KEY = "seoho_trumpet_top5_v1";
+      var TRUMPET_DIFFS = {
+        easy: { label: "쉬움 (1음)", shortLabel: "쉬움(1음)", noteCount: 1, timeLimitMs: 3000 },
+        medium: { label: "중간 (2음)", shortLabel: "중간(2음)", noteCount: 2, timeLimitMs: 3000 },
+        hard: { label: "어려움 (3음)", shortLabel: "어려움(3음)", noteCount: 3, timeLimitMs: 4000 }
+      };
+      var TRUMPET_NOTE_KO = { C: "도", D: "레", E: "미", F: "파", G: "솔", A: "라", B: "시" };
+      // Exact diatonic scale F3..F6 (22 notes). E4 bottom staff line = step 0.
+      var TRUMPET_SCALE = (function () {
+        var letters = ["C", "D", "E", "F", "G", "A", "B"];
+        var out = [];
+        var step = -6; // F3
+        for (var oct = 3; oct <= 6; oct++) {
+          for (var li = 0; li < letters.length; li++) {
+            var L = letters[li];
+            if (oct === 3 && (L === "C" || L === "D" || L === "E")) continue;
+            if (oct === 6 && L !== "C" && L !== "D" && L !== "E" && L !== "F") continue;
+            var ledgers = [];
+            if (step <= -2) {
+              for (var dl = -2; dl >= step; dl -= 2) ledgers.push(dl);
+            } else if (step >= 10) {
+              for (var ul = 10; ul <= step; ul += 2) ledgers.push(ul);
+            }
+            out.push({
+              id: L + String(oct),
+              letter: L,
+              ko: TRUMPET_NOTE_KO[L],
+              octave: oct,
+              step: step,
+              ledgers: ledgers,
+              stemDir: step < 4 ? "up" : "down"
+            });
+            step += 1;
+          }
+        }
+        return out;
+      })();
+
+      var trumpetState = {
+        active: false,
+        diff: "easy",
+        autoAdvance: true,
+        qIndex: 0,
+        questions: [],
+        inputIndex: 0,
+        inputs: [],
+        statuses: [],
+        questionStartAt: 0,
+        roundElapsedMs: 0,
+        correctQuestions: 0,
+        wrongNotesCount: 0,
+        locked: false,
+        tickTimer: null,
+        advanceTimer: null,
+        lastSavedRecord: null,
+        audioCtx: null
+      };
+
+      function loadTrumpetSettings() {
+        try {
+          var raw = JSON.parse(localStorage.getItem(TRUMPET_SETTINGS_KEY) || "{}");
+          if (raw && TRUMPET_DIFFS[raw.diff]) trumpetState.diff = raw.diff;
+          if (raw && typeof raw.autoAdvance === "boolean") trumpetState.autoAdvance = raw.autoAdvance;
+        } catch (e) {}
+      }
+      function saveTrumpetSettings() {
+        try {
+          localStorage.setItem(TRUMPET_SETTINGS_KEY, JSON.stringify({
+            diff: trumpetState.diff,
+            autoAdvance: trumpetState.autoAdvance
+          }));
+        } catch (e) {}
+      }
+      function loadTrumpetTop5All() {
+        var base = { easy: [], medium: [], hard: [] };
+        try {
+          var raw = JSON.parse(localStorage.getItem(TRUMPET_TOP5_KEY) || "{}");
+          ["easy", "medium", "hard"].forEach(function (d) {
+            if (raw && Array.isArray(raw[d])) {
+              base[d] = raw[d].filter(function (r) { return r && isFinite(Number(r.totalMs)); })
+                .sort(function (a, b) { return Number(a.totalMs) - Number(b.totalMs); })
+                .slice(0, 5);
+            }
+          });
+        } catch (e) {}
+        return base;
+      }
+      function recordTrumpetTop5(diff, totalMs, dateStr) {
+        var all = loadTrumpetTop5All();
+        if (!all[diff]) all[diff] = [];
+        var rec = { totalMs: Math.round(totalMs), date: dateStr || getTodayStr(), ts: Date.now() };
+        all[diff].push(rec);
+        all[diff].sort(function (a, b) { return a.totalMs - b.totalMs; });
+        all[diff] = all[diff].slice(0, 5);
+        try { localStorage.setItem(TRUMPET_TOP5_KEY, JSON.stringify(all)); } catch (e) {}
+        var madeTop5 = all[diff].some(function (r) { return r.ts === rec.ts; });
+        return { list: all[diff], record: rec, madeTop5: madeTop5 };
+      }
+
+      function stopTrumpetTimers() {
+        if (trumpetState.tickTimer) { clearInterval(trumpetState.tickTimer); trumpetState.tickTimer = null; }
+        if (trumpetState.advanceTimer) { clearTimeout(trumpetState.advanceTimer); trumpetState.advanceTimer = null; }
+      }
+
+      function playTrumpetTone(kind) {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!trumpetState.audioCtx) trumpetState.audioCtx = new Ctx();
+          var ctx = trumpetState.audioCtx;
+          if (ctx.state === "suspended") ctx.resume();
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          var now = ctx.currentTime;
+          if (kind === "ok") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now); osc.stop(now + 0.15);
+          } else if (kind === "step") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(523, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now); osc.stop(now + 0.1);
+          } else {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(195, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now); osc.stop(now + 0.24);
+          }
+        } catch (e) {}
+        try {
+          if (navigator && typeof navigator.vibrate === "function") {
+            navigator.vibrate(kind === "bad" ? [40, 30, 40] : 18);
+          }
+        } catch (e) {}
+      }
+
+      function computeStaffNoteY(step, yE4, lineGap) {
+        return yE4 - step * (lineGap / 2);
+      }
+
+      function renderTrumpetStaffSvg(notes, activeIdx, statuses, showAnswers) {
+        var W = 360, H = 228, lineGap = 14, yE4 = 152;
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="높은음자리표 오선지">';
+        // 5 staff lines: E4(0), G4(2), B4(4), D5(6), F5(8)
+        for (var l = 0; l <= 8; l += 2) {
+          var ly = computeStaffNoteY(l, yE4, lineGap);
+          svg += '<line x1="22" y1="' + ly + '" x2="' + (W - 22) + '" y2="' + ly + '" stroke="#334155" stroke-width="1.5"/>';
+        }
+        // Left & right barlines
+        svg += '<line x1="22" y1="' + computeStaffNoteY(8, yE4, lineGap) + '" x2="22" y2="' + yE4 + '" stroke="#334155" stroke-width="2"/>';
+        svg += '<line x1="' + (W - 22) + '" y1="' + computeStaffNoteY(8, yE4, lineGap) + '" x2="' + (W - 22) + '" y2="' + yE4 + '" stroke="#334155" stroke-width="2"/>';
+        // Treble Clef centered nicely over G4 line
+        svg += '<text x="32" y="' + (yE4 - 2) + '" font-size="84" font-family="Georgia, serif" fill="#1E293B">𝄞</text>';
+
+        var centerX = (118 + (W - 46)) / 2;
+        var nCount = notes.length;
+        var noteGap = nCount === 2 ? 112 : (nCount === 3 ? 82 : 0);
+        for (var i = 0; i < nCount; i++) {
+          var note = notes[i];
+          var nx = nCount === 1 ? centerX : centerX + (i - (nCount - 1) / 2) * noteGap;
+          var ny = computeStaffNoteY(note.step, yE4, lineGap);
+          var st = statuses[i] || "";
+          var isActive = (i === activeIdx && !showAnswers && st === "");
+          var color = st === "ok" ? "#059669" : (st === "bad" ? "#E11D48" : (isActive ? "#D97706" : "#0F172A"));
+
+          // Active note subtle highlight column
+          if (isActive) {
+            svg += '<rect x="' + (nx - 22) + '" y="24" width="44" height="' + (H - 42) + '" rx="12" fill="#F59E0B" opacity="0.11"/>';
+            svg += '<circle cx="' + nx + '" cy="' + (H - 12) + '" r="3.5" fill="#D97706"/>';
+          }
+
+          // Exact ledger lines
+          for (var li = 0; li < note.ledgers.length; li++) {
+            var lgY = computeStaffNoteY(note.ledgers[li], yE4, lineGap);
+            svg += '<line x1="' + (nx - 17) + '" y1="' + lgY + '" x2="' + (nx + 17) + '" y2="' + lgY + '" stroke="#334155" stroke-width="1.6"/>';
+          }
+
+          // Notehead (tilted oval)
+          svg += '<ellipse cx="' + nx + '" cy="' + ny + '" rx="9.2" ry="6.8" transform="rotate(-18 ' + nx + ' ' + ny + ')" fill="' + color + '"/>';
+
+          // Stem direction: B4 (step 4) and above -> down on left; below B4 -> up on right
+          if (note.stemDir === "up") {
+            svg += '<line x1="' + (nx + 8.2) + '" y1="' + ny + '" x2="' + (nx + 8.2) + '" y2="' + (ny - 38) + '" stroke="' + color + '" stroke-width="2.1" stroke-linecap="round"/>';
+          } else {
+            svg += '<line x1="' + (nx - 8.2) + '" y1="' + ny + '" x2="' + (nx - 8.2) + '" y2="' + (ny + 38) + '" stroke="' + color + '" stroke-width="2.1" stroke-linecap="round"/>';
+          }
+
+          // Solfege feedback label
+          if (showAnswers || st === "ok" || st === "bad") {
+            var labelText = note.ko;
+            var labelColor = st === "ok" ? "#059669" : (st === "bad" ? "#E11D48" : "#B45309");
+            svg += '<text x="' + nx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="14" font-weight="900" fill="' + labelColor + '">' + labelText + '</text>';
+          }
+        }
+        svg += '</svg>';
+        return svg;
+      }
+
+      function generateTrumpetQuestions(diff) {
+        var cfg = TRUMPET_DIFFS[diff] || TRUMPET_DIFFS.easy;
+        var outerPool = TRUMPET_SCALE.filter(function (n) { return n.octave === 3 || n.octave === 6; });
+        var innerPool = TRUMPET_SCALE.filter(function (n) { return n.octave === 4 || n.octave === 5; });
+        var qs = [];
+        for (var i = 0; i < TRUMPET_TOTAL_QUESTIONS; i++) {
+          var notes = [];
+          if (diff === "hard" && cfg.noteCount === 3 && outerPool.length > 0 && innerPool.length > 0) {
+            // 최소 2음은 3·6옥타브 덧줄 음, 나머지 1음은 45% 3·6옥타브 / 55% 4·5옥타브 (기대 비율 ~81.7%)
+            notes.push(outerPool[Math.floor(Math.random() * outerPool.length)]);
+            notes.push(outerPool[Math.floor(Math.random() * outerPool.length)]);
+            var thirdPool = Math.random() < 0.45 ? outerPool : innerPool;
+            notes.push(thirdPool[Math.floor(Math.random() * thirdPool.length)]);
+            // 위치 셔플
+            for (var s = notes.length - 1; s > 0; s--) {
+              var j = Math.floor(Math.random() * (s + 1));
+              var tmp = notes[s];
+              notes[s] = notes[j];
+              notes[j] = tmp;
+            }
+          } else {
+            for (var k = 0; k < cfg.noteCount; k++) {
+              notes.push(TRUMPET_SCALE[Math.floor(Math.random() * TRUMPET_SCALE.length)]);
+            }
+          }
+          qs.push(notes);
+        }
+        return qs;
+      }
+
+      function renderTop5Rows(containerEl, list, highlightTs) {
+        if (!containerEl) return;
+        if (!list || !list.length) {
+          containerEl.innerHTML = '<div style="text-align:center;padding:16px 8px;font-size:13px;font-weight:700;color:var(--muted,#64748B)">아직 10/10 성공 기록이 없어요!</div>';
+          return;
+        }
+        containerEl.innerHTML = list.map(function (r, idx) {
+          var isNew = Boolean(highlightTs && r.ts === highlightTs);
+          return '<div class="trumpet-top5-row' + (isNew ? ' is-new' : '') + '">'
+            + '<span>' + (idx + 1) + '위 · ' + (Number(r.totalMs) / 1000).toFixed(2) + '초' + (isNew ? ' ✨' : '') + '</span>'
+            + '<span style="font-size:11.5px;color:var(--muted,#64748B)">' + (r.date || '') + '</span>'
+            + '</div>';
+        }).join("");
+      }
+
+      function updateTrumpetHomeChip() {
+        var chip = $("homeTrumpetBestChip");
+        if (!chip) return;
+        var cfg = TRUMPET_DIFFS[trumpetState.diff] || TRUMPET_DIFFS.easy;
+        var list = loadTrumpetTop5All()[trumpetState.diff] || [];
+        if (list.length > 0) {
+          chip.textContent = "최고 " + (Number(list[0].totalMs) / 1000).toFixed(2) + "초";
+          chip.classList.add("has-record");
+        } else {
+          chip.textContent = "";
+          chip.classList.remove("has-record");
+        }
+      }
+
+      function syncTrumpetControlUI() {
+        document.querySelectorAll("[data-trp-diff]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-trp-diff") === trumpetState.diff);
+        });
+        var autoBtn = $("trumpetAutoToggleBtn");
+        if (autoBtn) {
+          autoBtn.classList.toggle("on", trumpetState.autoAdvance);
+          autoBtn.textContent = trumpetState.autoAdvance ? "자동 넘김 ON" : "자동 넘김 OFF";
+        }
+      }
+
+      function setTrumpetKeypadDisabled(dis) {
+        document.querySelectorAll("#trumpetKeypad [data-trp-note]").forEach(function (b) {
+          b.disabled = Boolean(dis);
+        });
+      }
+
+      function renderTrumpetQuestion() {
+        stopTrumpetTimers();
+        var qNotes = trumpetState.questions[trumpetState.qIndex];
+        if (!qNotes) { finishTrumpetRound(); return; }
+        trumpetState.inputIndex = 0;
+        trumpetState.inputs = [];
+        trumpetState.statuses = qNotes.map(function () { return ""; });
+        trumpetState.locked = false;
+
+        var cfg = TRUMPET_DIFFS[trumpetState.diff];
+        var pill = $("trumpetProgressPill");
+        if (pill) pill.textContent = (trumpetState.qIndex + 1) + " / " + TRUMPET_TOTAL_QUESTIONS;
+
+        var playArea = $("trumpetPlayArea");
+        var resPanel = $("trumpetResultPanel");
+        if (playArea) playArea.classList.remove("hidden");
+        if (resPanel) resPanel.classList.add("hidden");
+
+        var nextBtn = $("trumpetNextBtn");
+        if (nextBtn) nextBtn.classList.add("hidden");
+
+        var statusEl = $("trumpetStatusLine");
+        if (statusEl) {
+          statusEl.className = "trumpet-status-line";
+          statusEl.textContent = qNotes.length === 1 ? "계이름을 눌러주세요" : "왼쪽부터 순서대로 눌러주세요";
+        }
+
+        var staffBox = $("trumpetStaffBox");
+        if (staffBox) staffBox.innerHTML = renderTrumpetStaffSvg(qNotes, 0, trumpetState.statuses, false);
+        setTrumpetKeypadDisabled(false);
+
+        trumpetState.questionStartAt = Date.now();
+        var fill = $("trumpetTimerFill");
+        var num = $("trumpetTimerNum");
+        if (fill) fill.style.width = "100%";
+        if (num) num.textContent = (cfg.timeLimitMs / 1000).toFixed(1) + "초";
+
+        trumpetState.tickTimer = setInterval(function () {
+          if (trumpetState.locked) return;
+          var elapsed = Date.now() - trumpetState.questionStartAt;
+          var rem = Math.max(0, cfg.timeLimitMs - elapsed);
+          var pct = (rem / cfg.timeLimitMs) * 100;
+          if (fill) fill.style.width = pct.toFixed(1) + "%";
+          if (num) num.textContent = (rem / 1000).toFixed(1) + "초";
+          if (rem <= 0) handleTrumpetTimeout();
+        }, 80);
+      }
+
+      function concludeTrumpetQuestion(isCorrect, reasonText) {
+        stopTrumpetTimers();
+        trumpetState.locked = true;
+        setTrumpetKeypadDisabled(true);
+        var qNotes = trumpetState.questions[trumpetState.qIndex] || [];
+        var cfg = TRUMPET_DIFFS[trumpetState.diff];
+        var elapsed = Math.min(cfg.timeLimitMs, Math.max(0, Date.now() - trumpetState.questionStartAt));
+        trumpetState.roundElapsedMs += elapsed;
+
+        if (isCorrect) {
+          trumpetState.correctQuestions += 1;
+          playTrumpetTone("ok");
+        } else {
+          playTrumpetTone("bad");
+        }
+
+        var staffBox = $("trumpetStaffBox");
+        if (staffBox) staffBox.innerHTML = renderTrumpetStaffSvg(qNotes, -1, trumpetState.statuses, true);
+
+        var statusEl = $("trumpetStatusLine");
+        if (statusEl) {
+          statusEl.className = "trumpet-status-line " + (isCorrect ? "is-ok" : "is-bad");
+          statusEl.textContent = reasonText;
+        }
+
+        var isLast = (trumpetState.qIndex + 1 >= TRUMPET_TOTAL_QUESTIONS);
+        if (trumpetState.autoAdvance) {
+          var delay = isCorrect ? 550 : 950;
+          trumpetState.advanceTimer = setTimeout(function () {
+            if (isLast) finishTrumpetRound();
+            else { trumpetState.qIndex += 1; renderTrumpetQuestion(); }
+          }, delay);
+        } else {
+          var nextBtn = $("trumpetNextBtn");
+          if (nextBtn) {
+            nextBtn.textContent = isLast ? "결과 보기" : "다음 문제 ›";
+            nextBtn.classList.remove("hidden");
+          }
+        }
+      }
+
+      function handleTrumpetTimeout() {
+        var qNotes = trumpetState.questions[trumpetState.qIndex] || [];
+        for (var i = trumpetState.inputIndex; i < qNotes.length; i++) {
+          trumpetState.statuses[i] = "bad";
+          trumpetState.wrongNotesCount += 1;
+        }
+        var ansStr = qNotes.map(function (n) { return n.ko; }).join(" · ");
+        concludeTrumpetQuestion(false, "시간 초과! 정답: " + ansStr);
+      }
+
+      function handleTrumpetNoteInput(letter) {
+        if (!trumpetState.active || trumpetState.locked) return;
+        var qNotes = trumpetState.questions[trumpetState.qIndex];
+        if (!qNotes) return;
+        var idx = trumpetState.inputIndex;
+        var target = qNotes[idx];
+        var isMatch = (String(letter).toUpperCase() === target.letter);
+        trumpetState.inputs[idx] = letter;
+
+        if (!isMatch) {
+          trumpetState.statuses[idx] = "bad";
+          trumpetState.wrongNotesCount += 1;
+          for (var j = idx + 1; j < qNotes.length; j++) {
+            trumpetState.statuses[j] = "bad";
+          }
+          var ansStr = qNotes.map(function (n) { return n.ko; }).join(" · ");
+          concludeTrumpetQuestion(false, "아쉬워요! 정답: " + ansStr);
+          return;
+        }
+
+        trumpetState.statuses[idx] = "ok";
+        trumpetState.inputIndex += 1;
+        if (trumpetState.inputIndex >= qNotes.length) {
+          var okStr = qNotes.map(function (n) { return n.ko; }).join(" · ");
+          concludeTrumpetQuestion(true, "정답! (" + okStr + ")");
+        } else {
+          playTrumpetTone("step");
+          var staffBox = $("trumpetStaffBox");
+          if (staffBox) staffBox.innerHTML = renderTrumpetStaffSvg(qNotes, trumpetState.inputIndex, trumpetState.statuses, false);
+        }
+      }
+
+      function finishTrumpetRound() {
+        stopTrumpetTimers();
+        var playArea = $("trumpetPlayArea");
+        var resPanel = $("trumpetResultPanel");
+        if (playArea) playArea.classList.add("hidden");
+        if (resPanel) resPanel.classList.remove("hidden");
+
+        var score = trumpetState.correctQuestions;
+        var totalSec = (trumpetState.roundElapsedMs / 1000).toFixed(2);
+        var avgSec = (trumpetState.roundElapsedMs / 1000 / TRUMPET_TOTAL_QUESTIONS).toFixed(2);
+        var titleEl = $("trumpetResultTitle");
+        var subEl = $("trumpetResultSub");
+        var scoreEl = $("trpResScore");
+        var totalEl = $("trpResTotal");
+        var avgEl = $("trpResAvg");
+        var listEl = $("trpResTop5List");
+        var labelEl = $("trpResTop5Label");
+
+        if (scoreEl) scoreEl.textContent = score + "/" + TRUMPET_TOTAL_QUESTIONS;
+        if (totalEl) totalEl.textContent = totalSec + "초";
+        if (avgEl) avgEl.textContent = avgSec + "초";
+
+        var cfg = TRUMPET_DIFFS[trumpetState.diff];
+        if (labelEl) labelEl.textContent = cfg.label + " TOP 5 최단시간 기록";
+
+        if (score === TRUMPET_TOTAL_QUESTIONS) {
+          var saved = recordTrumpetTop5(trumpetState.diff, trumpetState.roundElapsedMs, getTodayStr());
+          if (titleEl) titleEl.textContent = saved.madeTop5 ? "완벽 성공! TOP 5 진입 🎉" : "10 / 10 완벽 성공! 🎉";
+          if (subEl) subEl.textContent = "총 " + totalSec + "초 만에 모든 음표를 맞췄어요!";
+          renderTop5Rows(listEl, saved.list, saved.madeTop5 ? saved.record.ts : 0);
+        } else {
+          if (titleEl) titleEl.textContent = "아쉬워요! 다시 도전해 봐요";
+          if (subEl) subEl.textContent = "틀린 음 " + trumpetState.wrongNotesCount + "개 · 10문제 모두 맞추면 TOP 5에 기록돼요.";
+          renderTop5Rows(listEl, loadTrumpetTop5All()[trumpetState.diff], 0);
+        }
+        updateTrumpetHomeChip();
+      }
+
+      function syncTrumpetReadyUI() {
+        var d = trumpetState.diff;
+        var cfg = TRUMPET_DIFFS[d] || TRUMPET_DIFFS.easy;
+        document.querySelectorAll("[data-trp-ready-diff]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-trp-ready-diff") === d);
+        });
+        var autoBtn = $("trumpetReadyAutoBtn");
+        if (autoBtn) {
+          autoBtn.classList.toggle("on", Boolean(trumpetState.autoAdvance));
+          autoBtn.textContent = trumpetState.autoAdvance ? "자동 넘김 ON" : "자동 넘김 OFF";
+        }
+        var tTitle = $("trumpetReadyTop5Title");
+        if (tTitle) tTitle.textContent = cfg.shortLabel + " 최단시간 TOP 5";
+        renderTop5Rows($("trumpetReadyTop5List"), loadTrumpetTop5All()[d], 0);
+      }
+
+      function openTrumpetReady(diffOverride) {
+        loadTrumpetSettings();
+        if (diffOverride && TRUMPET_DIFFS[diffOverride]) {
+          trumpetState.diff = diffOverride;
+          saveTrumpetSettings();
+        }
+        stopTrumpetTimers();
+        trumpetState.active = false;
+        syncTrumpetControlUI();
+        syncTrumpetReadyUI();
+
+        var readyEl = $("trumpetReadyArea");
+        var ctrlEl = $("trumpetControls");
+        var playEl = $("trumpetPlayArea");
+        var sumEl = $("trumpetSummaryArea");
+        var pillEl = $("trumpetProgressPill");
+        if (readyEl) readyEl.classList.remove("hidden");
+        if (ctrlEl) ctrlEl.classList.add("hidden");
+        if (playEl) playEl.classList.add("hidden");
+        if (sumEl) sumEl.classList.add("hidden");
+        if (pillEl) pillEl.textContent = "준비";
+
+        var qScr = $("screenQuiz");
+        if (qScr) {
+          qScr.classList.remove("is-car-quiz");
+          qScr.classList.add("is-trumpet-quiz");
+        }
+        showScreen("quiz");
+      }
+
+      function startTrumpetQuiz(diffOverride) {
+        loadTrumpetSettings();
+        if (diffOverride && TRUMPET_DIFFS[diffOverride]) {
+          trumpetState.diff = diffOverride;
+          saveTrumpetSettings();
+        }
+        stopTrumpetTimers();
+        trumpetState.active = true;
+        trumpetState.qIndex = 0;
+        trumpetState.questions = generateTrumpetQuestions(trumpetState.diff);
+        trumpetState.roundElapsedMs = 0;
+        trumpetState.correctQuestions = 0;
+        trumpetState.wrongNotesCount = 0;
+
+        var readyEl = $("trumpetReadyArea");
+        var ctrlEl = $("trumpetControls");
+        var playEl = $("trumpetPlayArea");
+        var sumEl = $("trumpetSummaryArea");
+        if (readyEl) readyEl.classList.add("hidden");
+        if (ctrlEl) ctrlEl.classList.remove("hidden");
+        if (playEl) playEl.classList.remove("hidden");
+        if (sumEl) sumEl.classList.add("hidden");
+
+        syncTrumpetControlUI();
+        var qScr = $("screenQuiz");
+        if (qScr) {
+          qScr.classList.remove("is-car-quiz");
+          qScr.classList.add("is-trumpet-quiz");
+        }
+        showScreen("quiz");
+        renderTrumpetQuestion();
+      }
+
+      function exitTrumpetQuiz() {
+        stopTrumpetTimers();
+        trumpetState.active = false;
+        var qScr = $("screenQuiz");
+        if (qScr) qScr.classList.remove("is-trumpet-quiz");
+        showScreen("home");
+      }
+
+      function openTrumpetTop5Modal(diff) {
+        var modal = $("trumpetTop5Modal");
+        if (!modal) return;
+        var d = (diff && TRUMPET_DIFFS[diff]) ? diff : trumpetState.diff;
+        document.querySelectorAll("[data-trp-modal-diff]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-trp-modal-diff") === d);
+        });
+        renderTop5Rows($("trpModalTop5List"), loadTrumpetTop5All()[d], 0);
+        modal.classList.add("is-open");
+      }
+
+      function closeTrumpetTop5Modal() {
+        var modal = $("trumpetTop5Modal");
+        if (modal) modal.classList.remove("is-open");
+      }
+
+      // Wire events
+      loadTrumpetSettings();
+      updateTrumpetHomeChip();
+
+      var _trpHomeCard = $("homeTrumpetQuizCard");
+      if (_trpHomeCard) {
+        _trpHomeCard.addEventListener("click", function () { openTrumpetReady(); });
+        _trpHomeCard.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTrumpetReady(); }
+        });
+      }
+      var _trpStartBtn = $("trumpetStartBtn");
+      if (_trpStartBtn) {
+        _trpStartBtn.addEventListener("click", function () { startTrumpetQuiz(trumpetState.diff); });
+      }
+      document.querySelectorAll("[data-trp-ready-diff]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var nextDiff = btn.getAttribute("data-trp-ready-diff");
+          if (nextDiff && TRUMPET_DIFFS[nextDiff]) {
+            trumpetState.diff = nextDiff;
+            saveTrumpetSettings();
+            syncTrumpetControlUI();
+            syncTrumpetReadyUI();
+            updateTrumpetHomeChip();
+          }
+        });
+      });
+      var _trpReadyAutoBtn = $("trumpetReadyAutoBtn");
+      if (_trpReadyAutoBtn) {
+        _trpReadyAutoBtn.addEventListener("click", function () {
+          trumpetState.autoAdvance = !trumpetState.autoAdvance;
+          saveTrumpetSettings();
+          syncTrumpetControlUI();
+          syncTrumpetReadyUI();
+        });
+      }
+      var _trpTop5Btn = $("homeTrumpetTop5Btn");
+      if (_trpTop5Btn) {
+        _trpTop5Btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          openTrumpetTop5Modal(trumpetState.diff);
+        });
+      }
+      var _trpCloseModal = $("trpModalCloseBtn");
+      if (_trpCloseModal) {
+        _trpCloseModal.addEventListener("click", function (e) {
+          e.stopPropagation();
+          closeTrumpetTop5Modal();
+        });
+      }
+      var _trpModalEl = $("trumpetTop5Modal");
+      if (_trpModalEl) {
+        _trpModalEl.addEventListener("click", function (e) {
+          if (e.target === _trpModalEl) closeTrumpetTop5Modal();
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeTrumpetTop5Modal();
+      });
+      var _trpModalTabs = $("trpModalDiffTabs");
+      if (_trpModalTabs) {
+        _trpModalTabs.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-trp-modal-diff]");
+          if (b) openTrumpetTop5Modal(b.getAttribute("data-trp-modal-diff"));
+        });
+      }
+      var _trpBackBtn = $("trumpetBackBtn");
+      if (_trpBackBtn) _trpBackBtn.addEventListener("click", exitTrumpetQuiz);
+      var _trpHomeBtn = $("trumpetHomeBtn");
+      if (_trpHomeBtn) _trpHomeBtn.addEventListener("click", exitTrumpetQuiz);
+      var _trpRetryBtn = $("trumpetRetryBtn");
+      if (_trpRetryBtn) _trpRetryBtn.addEventListener("click", function () { startTrumpetQuiz(trumpetState.diff); });
+      var _trpNextBtn = $("trumpetNextBtn");
+      if (_trpNextBtn) {
+        _trpNextBtn.addEventListener("click", function () {
+          if (trumpetState.qIndex + 1 >= TRUMPET_TOTAL_QUESTIONS) finishTrumpetRound();
+          else { trumpetState.qIndex += 1; renderTrumpetQuestion(); }
+        });
+      }
+      document.querySelectorAll("[data-trp-diff]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          startTrumpetQuiz(btn.getAttribute("data-trp-diff"));
+        });
+      });
+      var _trpAutoBtn = $("trumpetAutoToggleBtn");
+      if (_trpAutoBtn) {
+        _trpAutoBtn.addEventListener("click", function () {
+          trumpetState.autoAdvance = !trumpetState.autoAdvance;
+          saveTrumpetSettings();
+          syncTrumpetControlUI();
+        });
+      }
+      var _trpKeypad = $("trumpetKeypad");
+      if (_trpKeypad) {
+        _trpKeypad.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-trp-note]");
+          if (b && !b.disabled) handleTrumpetNoteInput(b.getAttribute("data-trp-note"));
+        });
+      }
 
     })();
   </script>
